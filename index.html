@@ -280,7 +280,7 @@ function render(){const{fc,fv}=fatores();$('linhaNome').textContent=X.n;
 document.querySelectorAll('input[name=linha]').forEach(r=>r.onchange=()=>{X=LINHAS[r.value];try{localStorage.setItem('balejoLinha',r.value)}catch(e){}render()});
 $('add').onclick=()=>{const t=TIPOS[$('tipo').value];const o={};for(const k of t.o)o[k]=$('op_'+k).checked;
   itens.push({amb:'Avulsos',tipo:$('tipo').value,L:+$('L').value,A:+$('A').value,P:+$('P').value,q:+$('Q').value||1,cc:$('corCaixa').value,cf:$('corFrente').value,o});salvar();render()};
-$('gerar').onclick=()=>{const pd=+$('pd').value||2600;let n=0;
+$('gerar').onclick=()=>{if($('refimg').files[0]&&refPendente){$('lerRef').onclick();return}const pd=+$('pd').value||2600;let n=0;
   for(const[k,a]of Object.entries(AMB)){if(!$('amb_'+k).checked)continue;const v={};for(const[c]of a.campos)v[c]=$(`amb_${k}_${c}`).value;
     itens=itens.filter(it=>it.amb!==a.n);ambMeta[a.n]=v;const s=sugerir(k,v,pd,a.n);itens.push(...s);n+=s.length}
   try{localStorage.setItem('balejoAmb',JSON.stringify(ambMeta))}catch(e){}salvar();render();$('status').textContent=n?`${n} linhas sugeridas. Revise e remova o que não fizer sentido.`:'Marque pelo menos um ambiente.'};
@@ -294,7 +294,7 @@ const ia={ok:()=>!!(sample||servidor),async json(prompt,f){if(sample){const lim=
   const cod=(()=>{try{return localStorage.getItem('balejoCodigo')||''}catch(e){return ''}})();
   const r=await fetch('/api/ler',{method:'POST',headers:{'Content-Type':'application/json','x-codigo':cod},body:JSON.stringify({prompt,imagem:await toB64(f),tipo:'image/jpeg'})});
   if(r.status===401)throw{code:'codigo'};if(!r.ok)throw{code:'servidor'};return (await r.json()).resultado}};
-$('salvaCod').onclick=()=>{try{localStorage.setItem('balejoCodigo',$('codigo').value)}catch(e){}$('status').textContent='Código salvo neste aparelho.'};
+$('salvaCod').onclick=()=>{$('codigo').style.outline='';try{localStorage.setItem('balejoCodigo',$('codigo').value)}catch(e){}$('status').textContent='Código salvo neste aparelho.'};
 const ligarIA=()=>{$('ler').disabled=!ia.ok();$('lerRef').disabled=!ia.ok()};
 if(window.claude&&window.claude.use){claude.use('sample').then(s=>{sample=s;ligarIA();if(!s)$('status').textContent='Leitura automática indisponível aqui: preencha as medidas à mão.'}).catch(()=>{})}
 else{fetch('/api/ler').then(r=>r.ok?r.json():null).then(j=>{servidor=!!(j&&j.ok);ligarIA();if(j&&j.codigo){$('codBox').hidden=false;try{$('codigo').value=localStorage.getItem('balejoCodigo')||''}catch(e){}}if(!servidor)$('status').textContent='Leitura automática indisponível: preencha as medidas à mão.'}).catch(()=>{$('status').textContent='Leitura automática indisponível: preencha as medidas à mão.'})}
@@ -313,8 +313,10 @@ Regras: inclua só ambientes que existem na planta. Medidas em milímetros (cota
 let LAY={};try{LAY=JSON.parse(localStorage.getItem('motorLay')||'{}')}catch(e){}
 const salvaLay=()=>{try{localStorage.setItem('motorLay',JSON.stringify(LAY))}catch(e){}};
 const miniatura=f=>new Promise(ok=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,640/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.72))};img.onerror=()=>ok(null);img.src=u});
-const SEMPOS=['div','gint','kit'];
+const SEMPOS=['div','gint','kit'];let refPendente=false;
+const pedirCodigo=()=>{const b=$('codBox');if(b&&!b.hidden){$('codigo').focus();$('codigo').style.outline='3px solid #E0A400';$('status').textContent='Digite o código de acesso no topo da tela e clique em Salvar. Depois clique em Enviar imagem sugerida.';return true}return false};
 $('lerRef').onclick=async()=>{const f=$('refimg').files[0];if(!f){$('status').textContent='Escolha a imagem sugerida primeiro.';return}if(!ia.ok())return;
+  if($('codBox')&&!$('codBox').hidden&&!$('codigo').value){pedirCodigo();return}
   $('lerRef').disabled=true;$('status').textContent='Lendo a imagem sugerida… (pode levar até 1 minuto)';
   try{
     const pd=+$('pd').value||2600,real=+$('largRef').value||0,topo=pd-100;
@@ -348,9 +350,9 @@ Cores (código): 34 Branco TX, 78 Sampa (cinza/grafite), 57 Santiago (madeira m�
         if(!SEMPOS.includes(m.tipo)){it.q=1;it.pos={par:pi,x:Math.round((+m.x||0)*k),z:Math.round(+m.z||0),v:vert}}
         itens.push(it);n++});
       vs.forEach(v=>lay.vaos.push({par:pi,x:Math.round((+v.x||0)*k),z:Math.round(+v.z||0),L:Math.round((+v.L||0)*k),A:Math.round(+v.A||0),rot:String(v.rotulo||'')}))});
-    LAY[nome]=lay;salvaLay();
+    LAY[nome]=lay;salvaLay();refPendente=false;
     salvar();render();$('status').textContent=n?`${n} módulos criados na posição da imagem${r.leitura?': '+r.leitura:r.resumo?': '+r.resumo:''} Confira as medidas e veja em 3D.`:'Não reconheci módulos na imagem.'}
-  catch(e){$('status').textContent=e&&e.code==='codigo'?'Código de acesso inválido: informe o código no topo da tela.':'Não consegui ler a imagem sugerida.'}
+  catch(e){if(e&&e.code==='codigo'){pedirCodigo();$('status').textContent='Código de acesso inválido ou não salvo: digite no topo da tela, clique em Salvar e envie de novo.'}else $('status').textContent='Não consegui ler a imagem sugerida.'}
   finally{ligarIA()}};
 
 // ---------- descritivo técnico (PDF) ----------
@@ -536,7 +538,7 @@ $('descritivo').onclick=gerarDescritivo;
 const carregarScript=src=>new Promise((ok,err)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=err;document.head.appendChild(s)});
 let tres=null;
 async function abrir3d(){if(!itens.length){$('stDesc').textContent='Gere ou adicione módulos para ver em 3D.';return}
-  const sel=$('amb3d');const ambs=[...new Set(itens.map(i=>i.amb||'Avulsos'))];sel.innerHTML='';ambs.forEach(a=>sel.add(new Option(a,a)));
+  const sel=$('amb3d');const ambs=[...new Set(itens.map(i=>i.amb||'Avulsos'))];sel.innerHTML='';ambs.forEach(a=>sel.add(new Option(a,a)));{const ai=ambs.find(a=>/imagem sugerida/.test(a));if(ai)sel.value=ai}
   $('m3d').style.display='block';
   try{if(!window.THREE)await carregarScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');if(!THREE.OrbitControls)await carregarScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js')}
   catch(e){$('cena3d').textContent='Não consegui carregar o visualizador 3D.';return}
@@ -589,6 +591,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('m3d').style.di
 const preview=(inp,nm,pv)=>{$(inp).onchange=()=>{const f=$(inp).files[0];const box=$(inp).closest('.drop');if(!f){$(nm).textContent='';$(pv).hidden=true;box.classList.remove('ok');return}
   $(nm).textContent=f.name;box.classList.add('ok');try{$(pv).src=URL.createObjectURL(f);$(pv).hidden=false}catch(e){}}};
 preview('planta','nPlanta','pvPlanta');preview('refimg','nRef','pvRef');
+{const prev=$('refimg').onchange;$('refimg').onchange=()=>{prev&&prev();refPendente=!!$('refimg').files[0];if(refPendente&&ia.ok())$('lerRef').onclick()}}
 
 }
 </script>
