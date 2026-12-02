@@ -189,6 +189,7 @@ let ACAB={frente:'',tamp:'',caixa:'',pux:'cava',modelo:'reta'};try{ACAB={...ACAB
 const pxDe=it=>PUX[it.pux]?it.pux:(PUX[ACAB.pux]?ACAB.pux:'cava');
 const FMOD={zdoor:1.663,wdoor:1.661,ydoor:1.731,provence:1.457,gola:1.473,vdoor:1.144};
 const FMODD={zdoor:2.489,wdoor:2.489,ydoor:2.284,gola:1.735,vdoor:1.509};
+if(T&&T['AJNICHO']==null)T['AJNICHO']=42.8*((T['PRA6X80']||4.17)/4.17);
 const modDe=it=>MODP[it.mod]?it.mod:(MODP[ACAB.modelo]?ACAB.modelo:'reta');
 const temVidro=()=>itens.some(i=>modDe(i)==='vidro'&&i.o.portas!==false&&!['painel','fly','div','kit','gav','console'].includes(i.tipo));
 const LINHAS = {light:{n:'Linha Light',tc:15,tf:15},standard:{n:'Linha Standard',tc:15,tf:18},premium:{n:'Linha Premium',tc:18,tf:18}};
@@ -207,6 +208,8 @@ let MONT='minifix';
 function fix(m,cav,furos=0,modo=MONT){if(modo==='minifix'){const h=Math.round(cav/2);m.add('CAV8X30',cav-h);m.add('KITMFX15',h);m.add('PARMF18',h);m.add('RAS15',h);m.add('TAPAFURO.34',Math.round(cav/4))}else m.add('CAV8X30',cav);if(furos)m.add('1',furos)}
 const nDob = a => a<=900?2:a<=1600?3:a<=2100?4:5;
 function prat(m,L,P,c,dp=54,n=1){const t=X.tc;m.peca(L-2*t,P-dp,t,c,L-2*t,n,'Prateleira');m.add('CTNL',4*n);m.add('PRA3.5x14',8*n)}
+// Nicho conforme o módulo da fábrica (Promob: Nicho 15mm C/Fundo, máx. 1600 mm), calibrado em 02/12/2026
+function nichoFab(m,L,A,P,c,np){const t=X.tc;m.peca(L,P,t,c,L+2*P,2,'Tampo e base do nicho');m.peca(A-2*t,P,t,c,A-2*t,2,'Lateral do nicho');m.peca(A-2*t,L-2*t,6,c,0,1,'Fundo do nicho');m.peca(L-2*t,80,18,null,0,2,'Travessa (MDP)');if(np)prat(m,L,P,c,54,np);m.add('PRA6X80',4);m.add('BUCHA8',3);m.add('AJNICHO',1)}
 function porta(L,A,cor,dorm=false){const m=new Lista();m.peca(L,A,X.tf,cor,2*(L+A),1,'Porta');const n=nDob(A);m.add(dorm?'DOBCURGRAV':'DOBRETGRAV',n);m.add('PRA3.5x14',6*n);return m}
 function frente(L,A,cor){const m=new Lista();m.peca(L,A,X.tf,cor,2*(L+A),1,'Frente de gaveta');return m}
 function gaveta(m,vao,alt,fundo,c,n,prof=450,altCf=alt-5){m.peca(vao,altCf,15,c,vao,2*n,'Contrafrente e traseiro de gaveta');m.peca(vao+8,fundo,6,c,0,n,'Fundo de gaveta');m.peca(prof,alt,15,c,2*prof,2*n,'Lateral de gaveta')}
@@ -215,7 +218,7 @@ const TIPOS = {
  balcao:{n:'Balcão 2 portas',d:[800,670,530],o:['portas'],f(L,A,P,c,f,o){const t=X.tc,d=2*t,m=new Lista();m.peca(L-d,P,t,c,L-d+60,1,'Base');m.peca(A,P,t,c,A+2*P,2,'Lateral');prat(m,L,P,c);m.peca(L-d,80,t,c,2*(L-d),1,'Travessa frontal');m.peca(A-11,L-22,6,c,0,1,'Fundo');m.peca(L-d,80,18,null,0,1,'Travessa traseira (MDP)');fix(m,16,44);m.add('BUCHA8',2);m.add('PRA6X80',2);if(o.portas)m.merge(porta(L/2-3.5,A-6,f),2);return m}},
  pia:{n:'Balcão de pia 2 portas',d:[1200,670,530],o:['portas'],f(L,A,P,c,f,o){const t=X.tc,d=2*t,m=new Lista();m.peca(L-d,P,t,c,L-d+60,1,'Base');m.peca(A,P,t,c,A+2*P,2,'Lateral');prat(m,L,P,c,48);m.peca(L-d,80,t,c,2*(L-d),1,'Travessa frontal');m.peca(A-t,80,t,c,A-t,2,'Travessa de pia');fix(m,20,60);m.add('BUCHA8',2);m.add('PRA6X80',6);if(o.portas)m.merge(porta(L/2-3.5,A-6,f),2);return m}},
  gav:{n:'Gaveteiro 4 gavetas',d:[600,670,530],o:['portas'],f(L,A,P,c,f,o){const t=X.tc,d=2*t,m=new Lista();m.peca(L-d,P,t,c,L-d+60,1,'Base');m.peca(A-11,L-22,6,c,0,1,'Fundo');m.peca(A,P,t,c,A+2*P,2,'Lateral');m.peca(L-d,80,t,c,2*(L-d),1,'Travessa frontal');m.peca(L-d,80,18,null,0,1,'Travessa traseira (MDP)');gaveta(m,L-87,100,428,c,4);m.add('CORTELE45',4);fix(m,48,160);m.add('BUCHA8',2);m.add('PRA3.5X25',8);m.add('TAPAFURO.34',16);m.add('PRA3.5x14',32);m.add('PRA6X80',2);if(o.portas)m.merge(frente(L-4,(A-15)/4,f),4);return m}},
- sup:{n:'Superior 2 portas',d:[800,900,344],o:['portas'],f(L,A,P,c,f,o){const t=X.tc,d=2*t,m=new Lista();m.peca(L-d,P,t,c,2*(L-d),2,'Base e tampo');m.peca(A-22,L-22,6,c,0,1,'Fundo');m.peca(A,P,t,c,A+2*P,2,'Lateral');prat(m,L,P,c,54,A<=900?1:2);m.peca(L-d,80,18,null,0,2,'Travessa de fixação (MDP)');fix(m,24,68,P<250?'cavilha':'minifix');m.add('BUCHA8',4);m.add('PRA6X80',4);if(o.portas)m.merge(porta(L/2-3.5,A-6,f),2);return m}},
+ sup:{n:'Superior 2 portas',d:[800,900,344],o:['portas'],f(L,A,P,c,f,o){const t=X.tc,d=2*t,m=new Lista();if(o.nicho&&!o.portas){const nn=Math.ceil(L/1600),Ln=L/nn;for(let q=0;q<nn;q++)nichoFab(m,Ln,A,P,c,o.prateleiras!=null?Math.max(0,+o.prateleiras|0):1);return m}m.peca(L-d,P,t,c,2*(L-d),2,'Base e tampo');m.peca(A-22,L-22,6,c,0,1,'Fundo');m.peca(A,P,t,c,A+2*P,2,'Lateral');prat(m,L,P,c,54,A<=900?1:2);m.peca(L-d,80,18,null,0,2,'Travessa de fixação (MDP)');fix(m,24,68,P<250?'cavilha':'minifix');m.add('BUCHA8',4);m.add('PRA6X80',4);if(o.portas)m.merge(porta(L/2-3.5,A-6,f),2);return m}},
  roup:{n:'Roupeiro (módulo)',d:[900,2600,600],o:['portas','lateral','cabideiro','correr'],f(L,A,P,c,f,o){const t=X.tc,d=2*t,m=new Lista();m.peca(L-d,P,t,c,2*(L-d),2,'Base e tampo');m.peca(A-103,L-22,6,c,0,1,'Fundo');if(o.lateral){m.peca(A,P,t,c,A+60,1,'Lateral');fix(m,8)}prat(m,L,P,c,54,o.cabideiro?1:4);if(o.cabideiro){m.add('CABIDEIRO',1);m.add('CABF',r3((L-37)/1000));m.add('PONTCAB',2);m.add('PRA3.5x14',4)}m.peca(L-d,80,t,c,2*(L-d)+160,1,'Rodapé');m.peca(L-d,80,18,null,0,1,'Rodapé traseiro (MDP)');m.add('TAPAFURO.34',4);if(o.correr){m.add('CORROL',1);m.add('PRA3.5x14',6)}else if(o.portas)m.merge(porta(L/2-10,A-83,f,true),2);return m}},
  div:{n:'Divisória de roupeiro',d:[0,2600,600],o:[],f(L,A,P,c){const m=new Lista();m.peca(A,P,X.tc,c,A+60,1,'Divisória');m.add('CAVPASS8X60',16);return m}},
  gint:{n:'Gaveteiro interno 4G',d:[870,715,521],o:['portas','caixa'],f(L,A,P,c,f,o){const t=X.tc,m=new Lista();const v=o.caixa?L-100:L;gaveta(m,v-57,144,428,c,4);m.add('CORTELE45',4);m.peca(L,P,t,c,L,1,'Prateleira sobre gaveteiro');if(o.caixa){m.peca(P-35,A,t,c,2*(P-35+A),2,'Lateral do gaveteiro');m.peca(A,50,18,c,2*A,2,'Montante');m.peca(L-100,80,t,c,2*(L-100),4,'Travessa')}fix(m,o.caixa?68:48);m.add('PRA3.5X25',12);m.add('TAPAFURO.34',16);m.add('PRA3.5x14',40);m.add('CTNL',4);if(o.portas)m.merge(frente(L-4,170,f),4);return m}},
@@ -308,10 +311,41 @@ function calc(it){const m=TIPOS[it.tipo].f(+it.L,+it.A,+it.P,it.cc,it.cf,it.o);l
   {const px=PUX[pxDe(it)];if(px&&px[1]){let n=0,mm=0;for(const p of m.pecas)if((p.nome==='Porta'&&!(px[2]==='m'&&modDe(it)==='gola'))||p.nome==='Frente de gaveta'){n+=p.qtd;mm+=p.c*p.qtd}if(n){if(px[2]==='m'){m.add(px[1],r3(mm/1000));m.add(px[1].replace('Perfil Gola','Tampinha Gola'),2*n)}else m.add(px[1],n)}}}
   {const fm=(it.tipo==='roup'&&FMODD[modDe(it)])||FMOD[modDe(it)];if(fm){let dc=0;for(const p of m.pecas)if(p.nome==='Porta'&&p.cor!=null){const m2=r3(p.c*p.l/1e6)*p.qtd;dc+=m2*((T[`MDF${p.esp}-${p.cor}`]||0)+(T['2']||0))+r3(2*(p.c+p.l)/1000)*p.qtd*(T[`BORDA${fb(p.esp)}-${p.cor}`]||0)}const v=dc*(fm-1);if(v>0){base+=v;cat['Modelo de porta']=(cat['Modelo de porta']||0)+v}}}
   for(const[r,q]of Object.entries(m.itens)){const v=q*(T[r]||0);base+=v;const k=r.startsWith('MDF')?'Chapas MDF':r.startsWith('BORDA')?'Fita de borda':r==='2'?'Operações':'Ferragens e acessórios';cat[k]=(cat[k]||0)+v}return{base,cat}}
+// Regras de projeto (skills Promob): tamponamentos, laterais e fechamento dos aéreos, aéreo da geladeira
+function aplicarRegras(nome){const lay=LAY[nome];if(!lay||!lay.paredes)return 0;
+  itens=itens.filter(i=>!(i.amb===nome&&i.auto));
+  const pd=+$('pd').value||2600,tf=X.tf;const da0=itens.filter(i=>i.amb===nome&&i.pos);
+  const corT=ACAB.tamp||(da0.find(i=>i.tipo==='painel')||{}).cf||(da0.find(i=>i.o&&i.o.nicho)||{}).cc||'34';
+  const novo=[];const add=o=>novo.push({amb:nome,tipo:'painel',A:0,q:1,cc:'34',cf:corT,mod:'reta',pux:'cava',auto:true,...o});
+  const runs=arr=>{const s=arr.slice().sort((a,b)=>a.pos.x-b.pos.x);const r=[];for(const i of s){const l=r[r.length-1];if(l&&i.pos.x<=l.x1+30){l.its.push(i);l.x1=Math.max(l.x1,i.pos.x+(+i.L))}else r.push({x0:i.pos.x,x1:i.pos.x+(+i.L),its:[i]})}return r};
+  const toca=(pi,f)=>da0.some(i=>i.pos.par!==pi&&f(i)&&lay.paredes[i.pos.par]&&(i.pos.x<=20||i.pos.x+(+i.L)>=(+lay.paredes[i.pos.par].larg||0)-20));
+  const ehInf=i=>['balcao','pia','gav'].includes(i.tipo)&&i.pos.z<400,ehSup=i=>i.tipo==='sup'&&i.pos.z>=1200;
+  lay.paredes.forEach((pw,pi)=>{const W=+pw.larg||0;const da=da0.filter(i=>i.pos.par===pi);
+    const cIni=(f,lim)=>x=>x<lim&&toca(pi,f),cFim=(f,lim)=>x=>W&&x>W-lim&&toca(pi,f);const ciI=cIni(ehInf,750),cfI=cFim(ehInf,750),ciS=cIni(ehSup,400),cfS=cFim(ehSup,400);
+    const vert=da.filter(i=>i.tipo==='painel'&&i.pos.v),tall=vert.filter(i=>+i.L>=1500);
+    const near=x=>vert.some(p=>Math.abs(p.pos.x-x)<=40||Math.abs(p.pos.x+tf-x)<=40);
+    const sups=da.filter(i=>i.tipo==='sup'&&i.pos.z>=1200);
+    sups.forEach(s=>{const x0=s.pos.x,x1=x0+(+s.L);const e=tall.find(p=>p.pos.x<=x0+5&&p.pos.x>=x0-tf-60),d=tall.find(p=>p.pos.x>=x1-5&&p.pos.x<=x1+60);
+      const gel=(lay.vaos||[]).some(v=>v.par===pi&&/gelad/i.test(v.rot||'')&&v.x<x1&&v.x+(v.L||0)>x0);
+      if((e&&d)||(gel&&(e||d))){const Pt=Math.max(+((e||{}).P)||0,+((d||{}).P)||0);if(Pt>0){s.P=Math.max(300,Pt-21);s.o={...s.o,geladeira:true}}}});
+    runs(da.filter(i=>['balcao','pia','gav'].includes(i.tipo)&&i.pos.z<400)).forEach(r=>{const h=Math.max(...r.its.map(i=>i.pos.z+(+i.A)));const P=Math.max(...r.its.map(i=>+i.P))+21;const o={regra:'Tamponamento lateral do balcão'};
+      if(r.x0>20&&!near(r.x0)&&!ciI(r.x0))add({L:h,P,o,pos:{par:pi,x:r.x0-tf,z:0,v:true}});
+      if(W&&r.x1<W-20&&!near(r.x1)&&!cfI(r.x1))add({L:h,P,o,pos:{par:pi,x:r.x1,z:0,v:true}})});
+    sups.filter(i=>i.o&&i.o.geladeira).forEach(s=>{const top=s.pos.z+(+s.A),gap=pd-top;if(gap>=20)add({L:+s.L,P:Math.round(gap),o:{regra:'Fechamento superior do aéreo da geladeira',fech:true,prof:+s.P},pos:{par:pi,x:s.pos.x,z:top,v:false}})});
+    runs(sups.filter(i=>!(i.o&&i.o.geladeira))).forEach(r=>{const gel=false;const zb=Math.min(...r.its.map(i=>i.pos.z)),top=Math.max(...r.its.map(i=>i.pos.z+(+i.A)));const Pm=Math.max(...r.its.map(i=>+i.P)),P=Pm+21;let xa=r.x0,xb=r.x1;
+      if(!gel){if(r.x0>20&&!near(r.x0)&&!ciS(r.x0)){add({L:pd-zb,P,o:{regra:'Lateral do aéreo até o teto'},pos:{par:pi,x:r.x0-tf,z:zb,v:true}});xa-=tf}
+        if(W&&r.x1<W-20&&!near(r.x1)&&!cfS(r.x1)){add({L:pd-zb,P,o:{regra:'Lateral do aéreo até o teto'},pos:{par:pi,x:r.x1,z:zb,v:true}});xb+=tf}
+        add({L:Math.round(xb-xa),P,o:{regra:'Tamponamento inferior dos aéreos'},pos:{par:pi,x:xa,z:zb-tf,v:false}})}
+      const gap=pd-top;if(gap>=20)add({L:Math.round(xb-xa),P:Math.round(gap),o:{regra:'Fechamento superior dos aéreos',fech:true,prof:Pm},pos:{par:pi,x:xa,z:top,v:false}})});
+    runs(da.filter(i=>i.tipo==='roup'&&i.pos.z<400)).forEach(r=>{const top=Math.max(...r.its.map(i=>i.pos.z+(+i.A)));const P=Math.max(...r.its.map(i=>+i.P))+21;let xa=r.x0,xb=r.x1;const o={regra:'Tamponamento do roupeiro'};
+      if(r.x0>20&&!near(r.x0)){add({L:top,P,o,pos:{par:pi,x:r.x0-tf,z:0,v:true}});xa-=tf}
+      if(W&&r.x1<W-20&&!near(r.x1)){add({L:top,P,o,pos:{par:pi,x:r.x1,z:0,v:true}});xb+=tf}
+      add({L:Math.round(xb-xa),P,o,pos:{par:pi,x:xa,z:top,v:false}})})});
+  itens.push(...novo);return novo.length}
 function desc(it){const t=TIPOS[it.tipo];const dims=it.tipo==='div'?`${it.A}×${it.P}`:it.tipo==='painel'?`${it.L}×${it.P}`:`${it.L}×${it.A}${it.P?'×'+it.P:''}`;
   const op=[];if(it.o.cabideiro)op.push('c/ cabideiro');if(it.o.correr)op.push('p/ correr');if(it.o.caixa===false)op.push('sem caixa');if(it.o.lateral===false)op.push('sem lateral');
   {const md=modDe(it);if(it.o.portas!==false&&!['painel','fly','div','kit'].includes(it.tipo)&&md!=='reta')op.push(md==='vidro'&&!['gav','console'].includes(it.tipo)?'porta de vidro (preço não incluso)':'modelo '+MODP[md])}
-  const px=PUX[pxDe(it)];if(px&&it.o.portas!==false&&!['painel','fly','div','kit','pcorrer'].includes(it.tipo))op.push(px[0].toLowerCase());return `${t.n} ${dims}${op.length?' · '+op.join(', '):''}`}
+  const px=PUX[pxDe(it)];if(px&&it.o.portas!==false&&!['painel','fly','div','kit','pcorrer'].includes(it.tipo))op.push(px[0].toLowerCase());return `${it.o&&it.o.regra?it.o.regra:t.n} ${dims}${op.length?' · '+op.join(', '):''}`}
 function render(){const{fc,fv}=fatores();$('linhaNome').textContent=X.n;
   const tb=$('lista');tb.innerHTML='';let tT=0;const comp={},amb={};let ultimo=null;
   itens.forEach((it,i)=>{const{base,cat}=calc(it);const q=+it.q||1;tT+=base*q;for(const[k,v]of Object.entries(cat))comp[k]=(comp[k]||0)+v*q;const a=it.amb||'Avulsos';amb[a]=(amb[a]||0)+base*q;
@@ -403,8 +437,8 @@ Cores (código - nome): 34 Branco TX, 77 Bianco Ravena, 56 Alessi, 60 Floripa, 7
         if(pxIA)it.pux=pxIA;if(MODP[m.modelo])it.mod=m.modelo;else if(mdIA)it.mod=mdIA;if(!SEMPOS.includes(m.tipo)){it.q=1;it.pos={par:pi,x:Math.round((+m.x||0)*k),z:Math.round(+m.z||0),v:vert}}
         itens.push(it);n++});
       vs.forEach(v=>lay.vaos.push({par:pi,x:Math.round((+v.x||0)*k),z:Math.round(+v.z||0),L:Math.round((+v.L||0)*k),A:Math.round(+v.A||0),rot:String(v.rotulo||'')}))});
-    LAY[nome]=lay;salvaLay();refPendente=false;if(mdIA){IA_SUG=mdIA;$('acMod').value=mdIA;$('acMod').dispatchEvent(new Event('change'));modIcons()}swUpd();
-    salvar();render();aviso(n?`${n} módulos criados a partir da imagem. Toque em Ver em 3D para comparar.`:'Não reconheci módulos na imagem.');$('status').textContent=n?`${n} módulos criados na posição da imagem${r.leitura?': '+r.leitura:r.resumo?': '+r.resumo:''} Confira as medidas e veja em 3D.`:'Não reconheci módulos na imagem.'}
+    LAY[nome]=lay;salvaLay();refPendente=false;const nReg=aplicarRegras(nome);if(mdIA){IA_SUG=mdIA;$('acMod').value=mdIA;$('acMod').dispatchEvent(new Event('change'));modIcons()}swUpd();
+    salvar();render();aviso(n?`${n} módulos criados a partir da imagem${nReg?` + ${nReg} tamponamentos/fechamentos pelas regras de projeto`:''}. Toque em Ver em 3D para comparar.`:'Não reconheci módulos na imagem.');$('status').textContent=n?`${n} módulos criados na posição da imagem${r.leitura?': '+r.leitura:r.resumo?': '+r.resumo:''} Confira as medidas e veja em 3D.`:'Não reconheci módulos na imagem.'}
   catch(e){if(e&&e.code==='limite'){$('status').textContent='Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.';aviso('Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.',9000)}else if(e&&e.code==='codigo'){pedirCodigo();$('status').textContent='Código de acesso inválido ou não salvo: digite no topo da tela, clique em Salvar e envie de novo.'}else{$('status').textContent='Não consegui ler a imagem sugerida.';aviso('Não consegui ler a imagem sugerida. Tente de novo ou use outra imagem.')}}
   finally{ligarIA()}};
 
@@ -430,7 +464,7 @@ function montarParede(lst,amb,pd){const el=[];
   const lay=LAY[amb],posi=lst.filter(i=>i.pos);
   if(lay&&posi.length){const K={painel:'tamp',balcao:'balcao',pia:'pia',gav:'gav',sup:'sup',roup:'roup',console:'console',fly:'fly',pcorrer:'pcorrer'};
     posi.forEach(it=>{const p=it.pos,k=K[it.tipo]||'outro';let w=+it.L||400,h=+it.A||400;
-      if(k==='tamp'){if(p.v){w=X.tf;h=+it.L}else{w=+it.L;h=X.tf}}
+      if(k==='tamp'){if(it.o&&it.o.fech){w=+it.L;h=+it.P}else if(p.v){w=X.tf;h=+it.L}else{w=+it.L;h=X.tf}}
       el.push({k,x:p.x,z:p.z,w,h,it,par:p.par,front:k==='pcorrer'});
       if(/cozinha/i.test(amb)&&['balcao','pia','gav'].includes(k)&&p.z<400)el.push({k:'pedra',x:p.x,z:p.z+h,w,h:40,par:p.par})});
     (lay.vaos||[]).forEach(v=>el.push({k:'vao',x:v.x,z:v.z,w:v.L||600,h:v.A||600,rot:v.rot,par:v.par}));
@@ -621,7 +655,7 @@ function desenhar3d(){const box=$('cena3d');box.innerHTML='';if(tres){tres.stop=
       else add(e.x,e.z,0,e.w,e.h,20,'#DDD');continue}const cc=COR_HEX[it.cc]||'#F2EFE8',cf=COR_HEX[it.cf]||'#DDD';
     if(e.k==='pedra'){add(e.x,e.z,0,e.w,e.h,600,'#2B2B2B');continue}
     if(e.k==='geladeira'){const g=add(e.x,0,0,e.w,e.h,680,'#C9CCCF');continue}
-    if(e.k==='tamp'){const P=+it.P||600;add(e.x,e.z,0,e.w,e.h,P,cf);continue}
+    if(e.k==='tamp'){if(it.o&&it.o.fech){add(e.x,e.z,(+it.o.prof||344)+3,e.w,e.h,18,cf);continue}const P=+it.P||600;add(e.x,e.z,0,e.w,e.h,P,cf);continue}
     if(e.k==='fly'){add(e.x,e.z,0,e.w,e.h,98,cf);continue}
     if(e.k==='pcorrer'){if(portas)add(e.x,e.z,640,e.w,e.h,18,cf);continue}
     const P=prof[e.k]||(+it.P||530);const o=it.o||{},tc=X.tc,nicho=!!(o.nicho||o.portas===false);
