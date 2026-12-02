@@ -187,7 +187,7 @@ const MODP={"reta": "Reta", "aba": "Aba", "gola": "Gola", "zdoor": "Z DOOR", "wd
 const AVISO_VIDRO='Portas de vidro (parceiro Vimeportas) não estão inclusas no orçamento: o preço delas é cotado à parte.';
 let ACAB={frente:'',tamp:'',caixa:'',pux:'cava',modelo:'reta'};try{ACAB={...ACAB,...JSON.parse(localStorage.getItem('motorAcab')||'{}')}}catch(e){}
 const pxDe=it=>PUX[it.pux]?it.pux:ACAB.pux;
-const FMOD={zdoor:1.663,wdoor:1.661,ydoor:1.731,provence:1.457};
+const FMOD={zdoor:1.663,wdoor:1.661,ydoor:1.731,provence:1.457,gola:1.473};
 const modDe=it=>(it.mod==='vdoor'&&(it.mod='ydoor'),ACAB.modelo==='vdoor'&&(ACAB.modelo='ydoor'),0)||MODP[it.mod]?it.mod:(MODP[ACAB.modelo]?ACAB.modelo:'reta');
 const temVidro=()=>itens.some(i=>modDe(i)==='vidro'&&i.o.portas!==false&&!['painel','fly','div','kit','gav','console'].includes(i.tipo));
 const LINHAS = {light:{n:'Linha Light',tc:15,tf:15},standard:{n:'Linha Standard',tc:15,tf:18},premium:{n:'Linha Premium',tc:18,tf:18}};
@@ -289,7 +289,7 @@ cartoesAmb();
 function fatores(){return{fc:1,fv:1}}
 function calc(it){const m=TIPOS[it.tipo].f(+it.L,+it.A,+it.P,it.cc,it.cf,it.o);let base=0;const cat={};
   if(modDe(it)==='vidro'){for(const p of m.pecas)if(p.nome==='Porta'&&p.cor!=null){const m2=r3(p.c*p.l/1e6)*p.qtd;m.itens[`MDF${p.esp}-${p.cor}`]-=m2;m.itens['2']-=m2;m.itens[`BORDA${fb(p.esp)}-${p.cor}`]-=r3(2*(p.c+p.l)/1000)*p.qtd}}
-  {const px=PUX[pxDe(it)];if(px&&px[1]){let n=0,mm=0;for(const p of m.pecas)if(p.nome==='Porta'||p.nome==='Frente de gaveta'){n+=p.qtd;mm+=p.c*p.qtd}if(n){if(px[2]==='m'){m.add(px[1],r3(mm/1000));m.add(px[1].replace('Perfil Gola','Tampinha Gola'),2*n)}else m.add(px[1],n)}}}
+  {const px=PUX[pxDe(it)];if(px&&px[1]){let n=0,mm=0;for(const p of m.pecas)if((p.nome==='Porta'&&!(px[2]==='m'&&modDe(it)==='gola'))||p.nome==='Frente de gaveta'){n+=p.qtd;mm+=p.c*p.qtd}if(n){if(px[2]==='m'){m.add(px[1],r3(mm/1000));m.add(px[1].replace('Perfil Gola','Tampinha Gola'),2*n)}else m.add(px[1],n)}}}
   {const fm=FMOD[modDe(it)];if(fm){let dc=0;for(const p of m.pecas)if(p.nome==='Porta'&&p.cor!=null){const m2=r3(p.c*p.l/1e6)*p.qtd;dc+=m2*((T[`MDF${p.esp}-${p.cor}`]||0)+(T['2']||0))+r3(2*(p.c+p.l)/1000)*p.qtd*(T[`BORDA${fb(p.esp)}-${p.cor}`]||0)}const v=dc*(fm-1);if(v>0){base+=v;cat['Modelo de porta']=(cat['Modelo de porta']||0)+v}}}
   for(const[r,q]of Object.entries(m.itens)){const v=q*(T[r]||0);base+=v;const k=r.startsWith('MDF')?'Chapas MDF':r.startsWith('BORDA')?'Fita de borda':r==='2'?'Operações':'Ferragens e acessórios';cat[k]=(cat[k]||0)+v}return{base,cat}}
 function desc(it){const t=TIPOS[it.tipo];const dims=it.tipo==='div'?`${it.A}×${it.P}`:it.tipo==='painel'?`${it.L}×${it.P}`:`${it.L}×${it.A}${it.P?'×'+it.P:''}`;
