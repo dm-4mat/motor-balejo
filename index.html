@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="versao" content="202612021659">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#581A04">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -756,6 +757,12 @@ preview('planta','nPlanta','pvPlanta');preview('refimg','nRef','pvRef');
 {const prev=$('refimg').onchange;$('refimg').onchange=()=>{prev&&prev();refPendente=!!$('refimg').files[0];if(refPendente&&ia.ok())$('lerRef').onclick()}}
 
 }
+</script>
+<script>
+// Atualização automática: ao abrir, ao voltar para o app e a cada 10 min confere se há versão nova publicada e recarrega
+(function(){const meta=document.querySelector('meta[name="versao"]');const atual=meta?meta.content:'';if(!/vercel\.app$/.test(location.hostname)||!atual)return;
+  const checa=()=>{if(!navigator.onLine)return;fetch('/index.html?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/<meta name="versao" content="([^"]+)"/);if(m&&m[1]!==atual&&sessionStorage.getItem('versaoRecarregada')!==m[1]){sessionStorage.setItem('versaoRecarregada',m[1]);location.reload()}}).catch(()=>{})};
+  window.addEventListener('load',()=>setTimeout(checa,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checa()});window.addEventListener('online',checa);setInterval(checa,600000)})();
 </script>
 <script>if("serviceWorker" in navigator){let rec=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rec)return;rec=true;location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
 </body>
