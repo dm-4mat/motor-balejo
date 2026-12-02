@@ -100,7 +100,7 @@ details summary{cursor:pointer;font-weight:600;font-size:13px}
     <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1fr)">
       <label class="drop" for="planta"><input id="planta" type="file" accept="image/*"><span class="ico"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h24v22H4z"/><path d="M4 15h9v12M13 5v6M13 15h6M19 15v-4h9M22 15v12"/><path d="M8 27v-3M24 5v3"/></svg></span><span class="dtxt"><b>Planta baixa</b><span id="nPlanta">Toque para escolher a imagem</span></span><img id="pvPlanta" alt="" hidden></label>
       <label class="drop" for="refimg"><input id="refimg" type="file" accept="image/*"><span class="ico"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9h6l2-3h8l2 3h6v17H4z"/><circle cx="16" cy="17" r="5"/><path d="M24 12.5h1"/></svg></span><span class="dtxt"><b>Imagem sugerida</b><span id="nRef">Foto ou render do ambiente</span></span><img id="pvRef" alt="" hidden></label>
-      <label>Pé-direito<input id="pd" type="number" value="2600"></label>
+      <div style="display:grid;gap:6px;align-content:start"><label>Pé-direito<input id="pd" type="number" value="2600"></label><label>Parede real (mm)<input id="largRef" type="number" placeholder="opcional"></label></div>
     </div>
     <div class="btns" style="justify-content:flex-start"><button id="ler" disabled><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx='9' cy='9' r='5.5'/><path d='M13 13l4.5 4.5'/></svg>Ler planta</button><button id="lerRef" disabled><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d='M10 14V4M6 8l4-4 4 4'/><path d='M4 13v3h12v-3'/></svg>Enviar imagem sugerida</button></div>
     <div class="status" id="status" role="status"></div>
@@ -162,7 +162,7 @@ details summary{cursor:pointer;font-weight:600;font-size:13px}
       <label class="check" style="margin-left:auto"><input type="checkbox" id="portas3d" checked>Portas</label>
       <button id="fechar3d">Fechar</button>
     </div>
-    <div id="cena3d" style="flex:1;position:relative;min-height:300px"></div>
+    <div style="flex:1;position:relative;min-height:300px;display:flex"><div id="cena3d" style="flex:1;position:relative"></div><img id="ref3d" alt="Imagem de referência" title="Toque para ampliar" hidden style="position:absolute;left:10px;bottom:10px;max-width:34%;max-height:42%;border:3px solid #fff;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.3);cursor:zoom-in"></div>
   </div>
 </div>
 <script>
@@ -310,22 +310,47 @@ Regras: inclua só ambientes que existem na planta. Medidas em milímetros (cota
   catch(e){$('status').textContent=e&&e.code==='not_granted'?'Leitura não autorizada: preencha à mão.':e&&e.code==='codigo'?'Código de acesso inválido: informe o código no topo da tela.':'Não consegui ler a planta. Preencha as medidas à mão.'}
   finally{ligarIA()}};
 // ---------- imagem sugerida (foto ou render) ----------
+let LAY={};try{LAY=JSON.parse(localStorage.getItem('motorLay')||'{}')}catch(e){}
+const salvaLay=()=>{try{localStorage.setItem('motorLay',JSON.stringify(LAY))}catch(e){}};
+const miniatura=f=>new Promise(ok=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,640/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.72))};img.onerror=()=>ok(null);img.src=u});
+const SEMPOS=['div','gint','kit'];
 $('lerRef').onclick=async()=>{const f=$('refimg').files[0];if(!f){$('status').textContent='Escolha a imagem sugerida primeiro.';return}if(!ia.ok())return;
-  $('lerRef').disabled=true;$('status').textContent='Lendo a imagem sugerida…';
+  $('lerRef').disabled=true;$('status').textContent='Lendo a imagem sugerida… (pode levar até 1 minuto)';
   try{
-    const pd=+$('pd').value||2600;
-    const prompt=`Você é projetista de móveis planejados da Kbalejo. Olhe a foto ou render e reproduza o projeto com o catálogo abaixo, estimando medidas reais em mm pela proporção (balcão padrão 670 de altura + base 200, profundidade 530; aéreo profundidade 344 com altura ${Math.max(600,pd-1610)}; roupeiro profundidade 600 até o teto, pé-direito ${pd}). Devolva SOMENTE um JSON:
-{"ambiente":"cozinha|sala|casal|solteiro|banheiro|lavanderia","resumo":"uma frase","cor_caixa":"34","cor_frente":"código","cor_tamponamento":"código","itens":[{"tipo":"...","L":mm,"A":mm,"P":mm,"qtd":1,"opcoes":{}}]}
-Tipos: balcao (balcão 2 portas), pia (balcão de pia), gav (gaveteiro 4 gavetas), sup (aéreo 2 portas), roup (módulo de roupeiro; opcoes: lateral, cabideiro, correr), div (divisória; A e P), gint (gaveteiro interno; opcoes: caixa), pcorrer (porta de correr), kit (trilhos do correr; L = largura total), console (console suspenso 2 gavetas), fly (painel de parede), painel (tamponamento; L = altura ou comprimento, P = profundidade).
-Módulos largos acima de 1000 viram 2 ou mais. Cores (código): 34 Branco TX, 78 Sampa (cinza/grafite), 57 Santiago (madeira média), 75 Carvalho Natural (madeira clara), 52 Corazzi (madeira escura). Caixa sempre 34.`;
+    const pd=+$('pd').value||2600,real=+$('largRef').value||0,topo=pd-100;
+    const prompt=`Você é projetista de móveis planejados da Kbalejo. Reproduza FIELMENTE a disposição dos móveis da imagem, módulo por módulo, na mesma ordem e posição em que aparecem.
+Passos:
+1. Identifique as paredes com móveis. Parede 0 = a de frente para a câmera. Se houver outra parede com móveis em L, ela é a parede 1, com "lado" "direita" ou "esquerda" conforme aparece na imagem. No máximo 3 paredes.
+2. Estime a largura de cada parede em mm usando referências: geladeira ~700 de largura e ~1900 de altura, fogão 550 a 760, balcão com 870 de altura total (base 200 + caixa 670), pé-direito ${pd}.${real?` A parede 0 mede ${real} mm de largura (medida real informada pelo cliente): use esse valor.`:''}
+3. Em cada parede, liste os módulos da ESQUERDA para a DIREITA como vistos de frente para a parede. x = distância em mm do canto esquerdo da parede até a lateral esquerda do módulo; z = altura do piso até a base do módulo. Módulos vizinhos encostam (x do próximo = x + L do anterior), salvo onde a imagem mostra um vão.
+4. Separe os módulos como aparecem as portas e gavetas: cada par de portas é 1 módulo de 2 portas (até 1000 de largura); porta única estreita é 1 módulo de 1 porta com a largura dela; cada torre de gavetas é 1 gaveteiro. Não junte módulos diferentes nem invente módulos que não aparecem.
+5. Eletrodomésticos, janelas e portas da casa NÃO são módulos: liste em "vaos" com rotulo (geladeira, fogao, cooktop, forno, lava-loucas, micro-ondas, coifa, janela, porta), x, z, L e A.
+6. Alturas: inferiores z=200, A=670, P=530. Aéreos: z = altura da base vista na imagem (padrão 1510), A = ${topo} - z, P=344. Torres e roupeiros: z=0, A=${topo}, P=600 (roupeiro) ou 530 (torre). Na parede 1, comece os módulos depois do canto ocupado pela parede 0 (x mínimo = profundidade dos módulos da parede 0).
+7. Tamponamentos visíveis (laterais de acabamento, painel entre módulos, painel até o teto) entram como tipo "painel" com orientacao "vertical" (L = altura, P = profundidade) ou "horizontal" (L = comprimento, P = profundidade), sempre com x e z.
+Devolva SOMENTE um JSON, nesta ordem de campos:
+{"leitura":"1 a 3 frases descrevendo, parede por parede e da esquerda para a direita, o que você vê","ambiente":"cozinha|sala|casal|solteiro|banheiro|lavanderia","resumo":"uma frase","cor_frente":"código","cor_tamponamento":"código","paredes":[{"lado":"frente","largura":mm,"modulos":[{"tipo":"...","x":mm,"z":mm,"L":mm,"A":mm,"P":mm,"orientacao":"vertical","opcoes":{}}],"vaos":[{"rotulo":"geladeira","x":mm,"z":0,"L":700,"A":1900}]}]}
+Tipos: balcao (balcão de portas), pia (balcão de pia), gav (gaveteiro 4 gavetas), sup (aéreo de portas), roup (módulo de roupeiro; opcoes: cabideiro, correr), pcorrer (folha de porta de correr; x e L da folha), kit (trilhos do correr; L = largura total; sem x), console (console suspenso 2 gavetas), fly (painel de parede liso ou ripado; L e A), painel (tamponamento), div (divisória interna; A e P; sem x), gint (gaveteiro interno de roupeiro; sem x).
+Cores (código): 34 Branco TX, 78 Sampa (cinza/grafite), 57 Santiago (madeira média), 75 Carvalho Natural (madeira clara), 52 Corazzi (madeira escura). Caixa sempre 34.`;
     const r=await ia.json(prompt,f);
     const mapa={cozinha:'Cozinha',sala:'Sala / home',casal:'Dormitório casal',solteiro:'Dormitório solteiro',banheiro:'Banheiro',lavanderia:'Lavanderia'};
     const nome=(mapa[r&&r.ambiente]||'Ambiente')+' (imagem sugerida)';let n=0;
     itens=itens.filter(it=>it.amb!==nome);
-    for(const x of (r&&r.itens)||[]){if(!TIPOS[x.tipo])continue;const cf=CORES[r.cor_frente]?r.cor_frente:'78',ct=CORES[r.cor_tamponamento]?r.cor_tamponamento:cf;
-      itens.push({amb:nome,tipo:x.tipo,L:Math.round(+x.L||0),A:Math.round(+x.A||0),P:Math.round(+x.P||0),q:Math.max(1,Math.round(+x.qtd||1)),cc:'34',cf:x.tipo==='painel'?ct:cf,o:{portas:true,lateral:true,caixa:true,...(x.opcoes||{})}});n++}
-    salvar();render();$('status').textContent=n?`${n} linhas criadas a partir da imagem${r.resumo?': '+r.resumo:''}. Confira as medidas.`:'Não reconheci módulos na imagem.'}
-  catch(e){$('status').textContent='Não consegui ler a imagem sugerida.'}
+    const cf=CORES[r&&r.cor_frente]?r.cor_frente:'78',ct=CORES[r&&r.cor_tamponamento]?r.cor_tamponamento:cf;
+    const lay={paredes:[],vaos:[],img:await miniatura(f)};
+    let par=(r&&Array.isArray(r.paredes))?r.paredes.slice(0,3):[];
+    if(!par.length&&r&&Array.isArray(r.itens))par=[{lado:'frente',modulos:r.itens}];
+    par.forEach((p,pi)=>{const mods=(p.modulos||[]).filter(m=>TIPOS[m.tipo]);const vs=p.vaos||[];
+      const ext=Math.max(0,...mods.filter(m=>!SEMPOS.includes(m.tipo)).map(m=>(+m.x||0)+(m.tipo==='painel'&&m.orientacao!=='horizontal'?18:(+m.L||0))),...vs.map(v=>(+v.x||0)+(+v.L||0)));
+      const larg=Math.max(+p.largura||0,ext)||1;const k=(pi===0&&real)?real/larg:1;
+      lay.paredes.push({larg:Math.round(larg*k),lado:p.lado==='esquerda'?'esquerda':p.lado==='direita'?'direita':'frente'});
+      mods.forEach(m=>{const vert=m.tipo==='painel'&&m.orientacao!=='horizontal';const L=Math.round((+m.L||0)*(vert?1:k));
+        const it={amb:nome,tipo:m.tipo,L,A:Math.round(+m.A||0),P:Math.round(+m.P||0),q:Math.max(1,Math.round(+m.qtd||1)),cc:'34',cf:m.tipo==='painel'||m.tipo==='fly'?ct:cf,o:{portas:true,lateral:true,caixa:true,...(m.opcoes||{})}};
+        if(!SEMPOS.includes(m.tipo)){it.q=1;it.pos={par:pi,x:Math.round((+m.x||0)*k),z:Math.round(+m.z||0),v:vert}}
+        itens.push(it);n++});
+      vs.forEach(v=>lay.vaos.push({par:pi,x:Math.round((+v.x||0)*k),z:Math.round(+v.z||0),L:Math.round((+v.L||0)*k),A:Math.round(+v.A||0),rot:String(v.rotulo||'')}))});
+    LAY[nome]=lay;salvaLay();
+    salvar();render();$('status').textContent=n?`${n} módulos criados na posição da imagem${r.leitura?': '+r.leitura:r.resumo?': '+r.resumo:''} Confira as medidas e veja em 3D.`:'Não reconheci módulos na imagem.'}
+  catch(e){$('status').textContent=e&&e.code==='codigo'?'Código de acesso inválido: informe o código no topo da tela.':'Não consegui ler a imagem sugerida.'}
   finally{ligarIA()}};
 
 // ---------- descritivo técnico (PDF) ----------
@@ -346,7 +371,16 @@ const fmt=v=>String(Math.round(v*10)/10).replace('.',',');
 function calcTotal(){return itens.reduce((s,it)=>s+calc(it).base*(+it.q||1),0)}
 
 // monta a parede: elementos posicionados em mm (x, z = altura do piso)
-function montarParede(lst,amb,pd){const el=[];const exp=t=>lst.filter(i=>i.tipo===t).flatMap(i=>Array(+i.q||1).fill(i));
+function montarParede(lst,amb,pd){const el=[];
+  const lay=LAY[amb],posi=lst.filter(i=>i.pos);
+  if(lay&&posi.length){const K={painel:'tamp',balcao:'balcao',pia:'pia',gav:'gav',sup:'sup',roup:'roup',console:'console',fly:'fly',pcorrer:'pcorrer'};
+    posi.forEach(it=>{const p=it.pos,k=K[it.tipo]||'outro';let w=+it.L||400,h=+it.A||400;
+      if(k==='tamp'){if(p.v){w=X.tf;h=+it.L}else{w=+it.L;h=X.tf}}
+      el.push({k,x:p.x,z:p.z,w,h,it,par:p.par,front:k==='pcorrer'});
+      if(/cozinha/i.test(amb)&&['balcao','pia','gav'].includes(k)&&p.z<400)el.push({k:'pedra',x:p.x,z:p.z+h,w,h:40,par:p.par})});
+    (lay.vaos||[]).forEach(v=>el.push({k:'vao',x:v.x,z:v.z,w:v.L||600,h:v.A||600,rot:v.rot,par:v.par}));
+    const larg=Math.max(lay.paredes[0]?lay.paredes[0].larg:0,...el.filter(e=>!e.par).map(e=>e.x+e.w));
+    return {el,larg:Math.max(larg,1),lay}}const exp=t=>lst.filter(i=>i.tipo===t).flatMap(i=>Array(+i.q||1).fill(i));
   const coz=/cozinha/i.test(amb),dorm=/dormit/i.test(amb),sala=/sala/i.test(amb);
   let x=0;
   const tamp=lst.filter(i=>i.tipo==='painel');
@@ -414,7 +448,7 @@ async function gerarDescritivo(){if(!itens.length){$('stDesc').textContent='Adic
 
   // ---- planta baixa esquemática
   nova('PLANTA BAIXA (ESQUEMÁTICA)');const ambs=Object.entries(grupos);const cols=Math.min(3,ambs.length),rows=Math.ceil(ambs.length/3);const cw=(W-24)/cols,ch=(H-40)/rows;
-  ambs.forEach(([amb,lst],i)=>{const cx=12+(i%3)*cw,cy=22+Math.floor(i/3)*ch;const{el,larg}=montarParede(lst,amb,pd);const meta=ambMeta[amb]||{};const wall=Math.max(+meta.w1||0,larg);
+  ambs.forEach(([amb,lst],i)=>{const cx=12+(i%3)*cw,cy=22+Math.floor(i/3)*ch;let{el,larg}=montarParede(lst,amb,pd);el=el.filter(e=>!e.par).map(e=>e.k==='vao'?(/gelad/i.test(e.rot)?{...e,k:'geladeira'}:null):e).filter(Boolean);const meta=ambMeta[amb]||{};const wall=Math.max(+meta.w1||0,larg);
     const k=Math.min((cw-14)/wall,(ch-34)/1400);const ox=cx+6,oy=cy+14;doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(txt(amb.toUpperCase()),cx+2,cy+6);
     doc.setFillColor(200,200,200);doc.rect(ox,oy,wall*k,150*k,'F');
     el.forEach(e=>{const prof={roup:600,tamp:e.it?(+e.it.P||600):600,sup:344,console:450,fly:98,pedra:600,geladeira:700,pcorrer:0}[e.k]??(+e.it?.P||530);if(!prof||e.k==='pedra')return;
@@ -428,7 +462,7 @@ async function gerarDescritivo(){if(!itens.length){$('stDesc').textContent='Adic
   cor(VERM);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(txt(`PÉ DIREITO: A. ${pd}MM`),W/2,H-14,{align:'center'});preto();
 
   // ---- pranchas por ambiente: fechada e aberta
-  for(const[amb,lst]of ambs){const{el,larg}=montarParede(lst,amb,pd);
+  for(const[amb,lst]of ambs){let{el,larg}=montarParede(lst,amb,pd);el=el.filter(e=>!e.par).map(e=>e.k==='vao'?(/gelad/i.test(e.rot)?{...e,k:'geladeira'}:null):e).filter(Boolean);
     for(const modo of['FECHADA','ABERTA']){nova(`${amb.toUpperCase()} · VISTA FRONTAL ${modo}`);
       const area={x:22,y:26,w:150,h:150};const k=Math.min(area.w/larg,area.h/pd);const chao=area.y+area.h;const X0=area.x;
       const Y=z=>chao-z*k;
@@ -508,17 +542,27 @@ async function abrir3d(){if(!itens.length){$('stDesc').textContent='Gere ou adic
   catch(e){$('cena3d').textContent='Não consegui carregar o visualizador 3D.';return}
   desenhar3d()}
 function desenhar3d(){const box=$('cena3d');box.innerHTML='';if(tres){tres.stop=true;tres.r.dispose()}
-  const amb=$('amb3d').value,pd=+$('pd').value||2600;const lst=itens.filter(i=>(i.amb||'Avulsos')===amb);const{el,larg}=montarParede(lst,amb,pd);const portas=$('portas3d').checked;
+  const amb=$('amb3d').value,pd=+$('pd').value||2600;const lst=itens.filter(i=>(i.amb||'Avulsos')===amb);const{el,larg,lay}=montarParede(lst,amb,pd);const L3=LAY[amb];if($('ref3d')){if(L3&&L3.img){$('ref3d').src=L3.img;$('ref3d').hidden=false}else $('ref3d').hidden=true}const portas=$('portas3d').checked;
   const W=box.clientWidth,H=box.clientHeight;const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));r.setSize(W,H);box.appendChild(r.domElement);
   const cena=new THREE.Scene();cena.background=new THREE.Color(0xF6F5F2);
   const cam=new THREE.PerspectiveCamera(40,W/H,10,50000);const ctr=new THREE.OrbitControls(cam,r.domElement);
   cena.add(new THREE.AmbientLight(0xffffff,0.62));const sol=new THREE.DirectionalLight(0xffffff,0.55);sol.position.set(larg*0.3,pd*1.6,3000);cena.add(sol);
   const mat=c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c)});
-  const add=(x,y,z,w,h,d,cor,borda=true)=>{const g=new THREE.BoxGeometry(Math.max(w,1),Math.max(h,1),Math.max(d,1));const m=new THREE.Mesh(g,mat(cor));m.position.set(x+w/2,y+h/2,z+d/2);cena.add(m);
-    if(borda){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x6b6660}));e.position.copy(m.position);cena.add(e)}return m};
+  let alvo=null;const add=(x,y,z,w,h,d,cor,borda=true)=>{const g=new THREE.BoxGeometry(Math.max(w,1),Math.max(h,1),Math.max(d,1));const m=new THREE.Mesh(g,mat(cor));m.position.set(x+w/2,y+h/2,z+d/2);(alvo||cena).add(m);
+    if(borda){const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x6b6660}));e.position.copy(m.position);(alvo||cena).add(e)}return m};
   const Wp=larg+600;add(-300,0,-40,Wp,pd,40,'#E9E6E0',false);add(-300,-20,-40,Wp,20,3200,'#D8D2C8',false);
   const prof={roup:600,sup:344,console:450,fly:98,pedra:600,geladeira:700,pcorrer:18};
-  for(const e of el){const it=e.it||{};const cc=COR_HEX[it.cc]||'#F2EFE8',cf=COR_HEX[it.cf]||'#DDD';
+  const grupos={};const grupo=par=>{if(!par||!lay||!lay.paredes[par])return null;if(grupos[par])return grupos[par];const pw=lay.paredes[par],g=new THREE.Group(),esq=pw.lado==='esquerda';
+      if(esq){g.rotation.y=Math.PI/2;g.position.set(0,0,pw.larg)}else{g.rotation.y=-Math.PI/2;g.position.set(larg,0,0)}cena.add(g);grupos[par]={g,esq,len:pw.larg};
+      alvo=g;add(0,0,-40,pw.larg,pd,40,'#E4E0D9',false);alvo=null;return grupos[par]};
+  for(const e0 of el){const gr=grupo(e0.par);alvo=gr?gr.g:null;const e=gr&&gr.esq?{...e0,x:gr.len-e0.x-e0.w}:e0;const it=e.it||{};
+    if(e.k==='vao'){const r=(e.rot||'').toLowerCase();
+      if(/gelad/.test(r))add(e.x,e.z,0,e.w,e.h,680,'#C9CCCF');
+      else if(/fog|cook|forno|lava|micro/.test(r))add(e.x,e.z,0,e.w,e.h,/micro/.test(r)?380:560,'#8F9296');
+      else if(/coifa/.test(r))add(e.x,e.z,0,e.w,e.h,480,'#A9ACB0');
+      else if(/janela/.test(r))add(e.x,e.z,-2,e.w,e.h,8,'#BFD9EA',false);
+      else if(/porta/.test(r))add(e.x,e.z,-2,e.w,e.h,8,'#D8C7A8',false);
+      else add(e.x,e.z,0,e.w,e.h,20,'#DDD');continue}const cc=COR_HEX[it.cc]||'#F2EFE8',cf=COR_HEX[it.cf]||'#DDD';
     if(e.k==='pedra'){add(e.x,e.z,0,e.w,e.h,600,'#2B2B2B');continue}
     if(e.k==='geladeira'){const g=add(e.x,0,0,e.w,e.h,680,'#C9CCCF');continue}
     if(e.k==='tamp'){const P=+it.P||600;add(e.x,e.z,0,e.w,e.h,P,cf);continue}
@@ -534,10 +578,11 @@ function desenhar3d(){const box=$('cena3d');box.innerHTML='';if(tres){tres.stop=
       const t=X.tc,n=e.k==='sup'?(e.it.A<=900?1:2):e.k==='roup'?(it.o.cabideiro?1:4):(e.k==='balcao'||e.k==='pia')?1:0;
       for(let i=1;i<=n;i++){const zz=e.k==='roup'&&it.o.cabideiro?e.h-400:e.h*i/(n+1);add(e.x+t,e.z+zz,20,e.w-2*t,t,P-40,'#E4DED3')}
       if(e.k==='gav'||e.k==='console'||(e.k==='roup'&&e.gint)){const nG=e.k==='console'?2:4,gh=e.k==='roup'?170:e.h/nG;for(let i=0;i<nG;i++)add(e.x+t+10,e.z+(e.k==='roup'?95:0)+i*gh+10,40,e.w-2*t-20,gh-30,P-80,'#F7F4EE')}}}
-  const cx=larg/2;cam.position.set(cx-larg*0.35,pd*0.75,Math.max(larg,pd)*1.35);ctr.target.set(cx,pd*0.45,300);ctr.update();
+  alvo=null;const cx=larg/2;cam.position.set(cx-larg*0.35,pd*0.75,Math.max(larg,pd)*1.35);ctr.target.set(cx,pd*0.45,300);ctr.update();
   const st={r,stop:false};tres=st;(function loop(){if(st.stop)return;requestAnimationFrame(loop);ctr.update();r.render(cena,cam)})();
   const ro=new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(box);st.ro=ro}
 $('ver3d').onclick=abrir3d;$('amb3d').onchange=desenhar3d;$('portas3d').onchange=desenhar3d;
+$('ref3d')&&($('ref3d').onclick=()=>{const r=$('ref3d');const g=r.style.maxWidth==='90%';r.style.maxWidth=g?'34%':'90%';r.style.maxHeight=g?'42%':'90%';r.style.cursor=g?'zoom-in':'zoom-out'});
 $('fechar3d').onclick=()=>{$('m3d').style.display='none';if(tres){tres.stop=true;tres.ro&&tres.ro.disconnect()}};
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('m3d').style.display==='block')$('fechar3d').onclick()});
 
