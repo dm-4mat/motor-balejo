@@ -289,15 +289,16 @@ $('limpar').onclick=()=>{itens=[];salvar();render()};
 render();
 
 // ---------- leitura da planta (pede ao Claude) ----------
-let sample=null,servidor=false;const toB64=f=>new Promise((ok,er)=>{const img=new Image();const u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1800/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.88).split(',')[1])};img.onerror=er;img.src=u});
+let sample=null,servidor=false,LIM_DEV=0;const hojeK=()=>'leituras_'+new Date().toISOString().slice(0,10);const lidas=()=>{try{return +localStorage.getItem(hojeK())||0}catch(e){return 0}};const contaLeitura=()=>{try{localStorage.setItem(hojeK(),String(lidas()+1))}catch(e){}};const toB64=f=>new Promise((ok,er)=>{const img=new Image();const u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1800/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.88).split(',')[1])};img.onerror=er;img.src=u});
 const ia={ok:()=>!!(sample||servidor),async json(prompt,f){if(sample){const lim=await sample.limits();if(!lim.images)throw{code:'sem_imagem'};return sample.json(prompt,{images:[f],modelTier:'complex'})}
   const cod=(()=>{try{return localStorage.getItem('balejoCodigo')||''}catch(e){return ''}})();
+  if(LIM_DEV&&lidas()>=LIM_DEV)throw{code:'limite'};
   const r=await fetch('/api/ler',{method:'POST',headers:{'Content-Type':'application/json','x-codigo':cod},body:JSON.stringify({prompt,imagem:await toB64(f),tipo:'image/jpeg'})});
-  if(r.status===401)throw{code:'codigo'};if(!r.ok)throw{code:'servidor'};return (await r.json()).resultado}};
+  if(r.status===401)throw{code:'codigo'};if(r.status===429)throw{code:'limite'};if(!r.ok)throw{code:'servidor'};if(LIM_DEV)contaLeitura();return (await r.json()).resultado}};
 $('salvaCod').onclick=()=>{$('codigo').style.outline='';try{localStorage.setItem('balejoCodigo',$('codigo').value)}catch(e){}$('status').textContent='Código salvo neste aparelho.';aviso('Código salvo. Agora toque em Gerar módulos ou Enviar imagem sugerida.',4000)};
 const ligarIA=()=>{$('ler').disabled=!ia.ok();$('lerRef').disabled=!ia.ok()};
 if(window.claude&&window.claude.use){claude.use('sample').then(s=>{sample=s;ligarIA();if(!s)$('status').textContent='Leitura automática indisponível aqui: preencha as medidas à mão.'}).catch(()=>{})}
-else{fetch('/api/ler').then(r=>r.ok?r.json():null).then(j=>{servidor=!!(j&&j.ok);ligarIA();if(j&&j.codigo){$('codBox').hidden=false;try{$('codigo').value=localStorage.getItem('balejoCodigo')||''}catch(e){}}if(!servidor)$('status').textContent='Leitura automática indisponível: preencha as medidas à mão.'}).catch(()=>{$('status').textContent='Leitura automática indisponível: preencha as medidas à mão.'})}
+else{fetch('/api/ler').then(r=>r.ok?r.json():null).then(j=>{servidor=!!(j&&j.ok);LIM_DEV=j&&j.limite?3:0;ligarIA();if(j&&j.codigo){$('codBox').hidden=false;try{$('codigo').value=localStorage.getItem('balejoCodigo')||''}catch(e){}}if(!servidor)$('status').textContent='Leitura automática indisponível: preencha as medidas à mão.'}).catch(()=>{$('status').textContent='Leitura automática indisponível: preencha as medidas à mão.'})}
 $('ler').onclick=async()=>{const f=$('planta').files[0];if(!f){$('status').textContent='Escolha a imagem da planta primeiro.';return}if(!ia.ok())return;
   $('ler').disabled=true;$('status').textContent='Lendo a planta…';
   try{
@@ -307,7 +308,7 @@ Regras: inclua só ambientes que existem na planta. Medidas em milímetros (cota
     const r=await ia.json(prompt,f);
     if(r&&r.pe_direito)$('pd').value=Math.round(r.pe_direito);
     cartoesAmb(r&&r.ambientes?r.ambientes:{});$('status').textContent='Medidas lidas da planta. Confira, ajuste e marque os ambientes que o cliente quer.'}
-  catch(e){$('status').textContent=e&&e.code==='not_granted'?'Leitura não autorizada: preencha à mão.':e&&e.code==='codigo'?'Código de acesso inválido: informe o código no topo da tela.':'Não consegui ler a planta. Preencha as medidas à mão.'}
+  catch(e){if(e&&e.code==='limite')aviso('Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.',9000);$('status').textContent=e&&e.code==='limite'?'Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.':e&&e.code==='not_granted'?'Leitura não autorizada: preencha à mão.':e&&e.code==='codigo'?'Código de acesso inválido: informe o código no topo da tela.':'Não consegui ler a planta. Preencha as medidas à mão.'}
   finally{ligarIA()}};
 // ---------- imagem sugerida (foto ou render) ----------
 let LAY={};try{LAY=JSON.parse(localStorage.getItem('motorLay')||'{}')}catch(e){}
@@ -353,7 +354,7 @@ Cores (código): 34 Branco TX, 78 Sampa (cinza/grafite), 57 Santiago (madeira m�
       vs.forEach(v=>lay.vaos.push({par:pi,x:Math.round((+v.x||0)*k),z:Math.round(+v.z||0),L:Math.round((+v.L||0)*k),A:Math.round(+v.A||0),rot:String(v.rotulo||'')}))});
     LAY[nome]=lay;salvaLay();refPendente=false;
     salvar();render();aviso(n?`${n} módulos criados a partir da imagem. Toque em Ver em 3D para comparar.`:'Não reconheci módulos na imagem.');$('status').textContent=n?`${n} módulos criados na posição da imagem${r.leitura?': '+r.leitura:r.resumo?': '+r.resumo:''} Confira as medidas e veja em 3D.`:'Não reconheci módulos na imagem.'}
-  catch(e){if(e&&e.code==='codigo'){pedirCodigo();$('status').textContent='Código de acesso inválido ou não salvo: digite no topo da tela, clique em Salvar e envie de novo.'}else{$('status').textContent='Não consegui ler a imagem sugerida.';aviso('Não consegui ler a imagem sugerida. Tente de novo ou use outra imagem.')}}
+  catch(e){if(e&&e.code==='limite'){$('status').textContent='Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.';aviso('Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.',9000)}else if(e&&e.code==='codigo'){pedirCodigo();$('status').textContent='Código de acesso inválido ou não salvo: digite no topo da tela, clique em Salvar e envie de novo.'}else{$('status').textContent='Não consegui ler a imagem sugerida.';aviso('Não consegui ler a imagem sugerida. Tente de novo ou use outra imagem.')}}
   finally{ligarIA()}};
 
 // ---------- descritivo técnico (PDF) ----------
