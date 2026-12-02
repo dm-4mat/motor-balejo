@@ -1,4 +1,4 @@
-# Balejo · Orçamento online
+# Kbalejo · Orçamento online
 
 App web instalável (PWA) que calcula o orçamento de móveis planejados sem o Promob,
 gera módulos a partir da planta, mostra a vista 3D e gera o descritivo técnico em PDF.
