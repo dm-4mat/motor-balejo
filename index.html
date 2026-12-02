@@ -294,7 +294,7 @@ const ia={ok:()=>!!(sample||servidor),async json(prompt,f){if(sample){const lim=
   const cod=(()=>{try{return localStorage.getItem('balejoCodigo')||''}catch(e){return ''}})();
   const r=await fetch('/api/ler',{method:'POST',headers:{'Content-Type':'application/json','x-codigo':cod},body:JSON.stringify({prompt,imagem:await toB64(f),tipo:'image/jpeg'})});
   if(r.status===401)throw{code:'codigo'};if(!r.ok)throw{code:'servidor'};return (await r.json()).resultado}};
-$('salvaCod').onclick=()=>{$('codigo').style.outline='';try{localStorage.setItem('balejoCodigo',$('codigo').value)}catch(e){}$('status').textContent='Código salvo neste aparelho.'};
+$('salvaCod').onclick=()=>{$('codigo').style.outline='';try{localStorage.setItem('balejoCodigo',$('codigo').value)}catch(e){}$('status').textContent='Código salvo neste aparelho.';aviso('Código salvo. Agora toque em Gerar módulos ou Enviar imagem sugerida.',4000)};
 const ligarIA=()=>{$('ler').disabled=!ia.ok();$('lerRef').disabled=!ia.ok()};
 if(window.claude&&window.claude.use){claude.use('sample').then(s=>{sample=s;ligarIA();if(!s)$('status').textContent='Leitura automática indisponível aqui: preencha as medidas à mão.'}).catch(()=>{})}
 else{fetch('/api/ler').then(r=>r.ok?r.json():null).then(j=>{servidor=!!(j&&j.ok);ligarIA();if(j&&j.codigo){$('codBox').hidden=false;try{$('codigo').value=localStorage.getItem('balejoCodigo')||''}catch(e){}}if(!servidor)$('status').textContent='Leitura automática indisponível: preencha as medidas à mão.'}).catch(()=>{$('status').textContent='Leitura automática indisponível: preencha as medidas à mão.'})}
@@ -314,10 +314,11 @@ let LAY={};try{LAY=JSON.parse(localStorage.getItem('motorLay')||'{}')}catch(e){}
 const salvaLay=()=>{try{localStorage.setItem('motorLay',JSON.stringify(LAY))}catch(e){}};
 const miniatura=f=>new Promise(ok=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,640/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.72))};img.onerror=()=>ok(null);img.src=u});
 const SEMPOS=['div','gint','kit'];let refPendente=false;
-const pedirCodigo=()=>{const b=$('codBox');if(b&&!b.hidden){$('codigo').focus();$('codigo').style.outline='3px solid #E0A400';$('status').textContent='Digite o código de acesso no topo da tela e clique em Salvar. Depois clique em Enviar imagem sugerida.';return true}return false};
+const aviso=(msg,ms=7000)=>{let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','alert');t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(92vw,520px);background:#1F2328;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;z-index:99;border-left:5px solid #E0A400';document.body.appendChild(t)}t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',ms)};
+const pedirCodigo=()=>{const b=$('codBox');if(b&&!b.hidden){const m='Para ler a imagem, digite o código de acesso no campo amarelo no topo da tela e clique em Salvar. Depois toque em Gerar módulos de novo.';window.scrollTo({top:0,behavior:'smooth'});$('codigo').style.outline='3px solid #E0A400';setTimeout(()=>$('codigo').focus(),300);$('status').textContent=m;aviso(m);return true}return false};
 $('lerRef').onclick=async()=>{const f=$('refimg').files[0];if(!f){$('status').textContent='Escolha a imagem sugerida primeiro.';return}if(!ia.ok())return;
   if($('codBox')&&!$('codBox').hidden&&!$('codigo').value){pedirCodigo();return}
-  $('lerRef').disabled=true;$('status').textContent='Lendo a imagem sugerida… (pode levar até 1 minuto)';
+  $('lerRef').disabled=true;$('status').textContent='Lendo a imagem sugerida… (pode levar até 1 minuto)';aviso('Lendo a imagem sugerida… pode levar até 1 minuto.',60000);
   try{
     const pd=+$('pd').value||2600,real=+$('largRef').value||0,topo=pd-100;
     const prompt=`Você é projetista de móveis planejados da Kbalejo. Reproduza FIELMENTE a disposição dos móveis da imagem, módulo por módulo, na mesma ordem e posição em que aparecem.
@@ -351,8 +352,8 @@ Cores (código): 34 Branco TX, 78 Sampa (cinza/grafite), 57 Santiago (madeira m�
         itens.push(it);n++});
       vs.forEach(v=>lay.vaos.push({par:pi,x:Math.round((+v.x||0)*k),z:Math.round(+v.z||0),L:Math.round((+v.L||0)*k),A:Math.round(+v.A||0),rot:String(v.rotulo||'')}))});
     LAY[nome]=lay;salvaLay();refPendente=false;
-    salvar();render();$('status').textContent=n?`${n} módulos criados na posição da imagem${r.leitura?': '+r.leitura:r.resumo?': '+r.resumo:''} Confira as medidas e veja em 3D.`:'Não reconheci módulos na imagem.'}
-  catch(e){if(e&&e.code==='codigo'){pedirCodigo();$('status').textContent='Código de acesso inválido ou não salvo: digite no topo da tela, clique em Salvar e envie de novo.'}else $('status').textContent='Não consegui ler a imagem sugerida.'}
+    salvar();render();aviso(n?`${n} módulos criados a partir da imagem. Toque em Ver em 3D para comparar.`:'Não reconheci módulos na imagem.');$('status').textContent=n?`${n} módulos criados na posição da imagem${r.leitura?': '+r.leitura:r.resumo?': '+r.resumo:''} Confira as medidas e veja em 3D.`:'Não reconheci módulos na imagem.'}
+  catch(e){if(e&&e.code==='codigo'){pedirCodigo();$('status').textContent='Código de acesso inválido ou não salvo: digite no topo da tela, clique em Salvar e envie de novo.'}else{$('status').textContent='Não consegui ler a imagem sugerida.';aviso('Não consegui ler a imagem sugerida. Tente de novo ou use outra imagem.')}}
   finally{ligarIA()}};
 
 // ---------- descritivo técnico (PDF) ----------
