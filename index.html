@@ -254,7 +254,7 @@ $('tipo').onchange=montarOpcoes;montarOpcoes();
 const AICO={'cozinha': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10h14v7H3zM3 10V5h14v5M7 13h1M12 13h1M10 3v2'/></svg>", 'sala': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M3 15h14M5 15v-4h10v4M4 11V8h12v3M6 4h8v3H6z'/></svg>", 'casal': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M2 16V6M18 16v-5H2M5 11V8h4v3M11 11V8h4v3'/></svg>", 'solteiro': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M4 16V6M16 16v-5H4M7 11V8h5v3'/></svg>", 'banheiro': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10h14v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM5 10V5a2 2 0 0 1 4 0'/></svg>", 'lavanderia': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M4 3h12v14H4zM4 7h12'/><circle cx='10' cy='12' r='3'/></svg>"};
 function cartoesAmb(pref={}){$('ambs').innerHTML='';
   for(const[k,a]of Object.entries(AMB)){const d=document.createElement('div');d.className='amb-card';
-    const on=pref[k]?true:(Object.keys(pref).length?false:['cozinha','sala','casal'].includes(k));
+    const on=pref[k]?true:(Object.keys(pref).length?false:k==='cozinha');
     d.innerHTML=`<label class="check"><input type="checkbox" id="amb_${k}" ${on?'checked':''}><span style="color:var(--acc);display:flex">${AICO[k]||''}</span>${a.n}</label><div class="grid">${a.campos.map(([c,n,def])=>`<label>${n}<input type="number" id="amb_${k}_${c}" value="${pref[k]&&pref[k][c]!=null?Math.round(pref[k][c]):def}"></label>`).join('')}</div>`;
     $('ambs').appendChild(d)}}
 cartoesAmb();
@@ -601,6 +601,6 @@ preview('planta','nPlanta','pvPlanta');preview('refimg','nRef','pvRef');
 
 }
 </script>
-<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script>
+<script>if("serviceWorker" in navigator){let rec=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rec)return;rec=true;location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
 </body>
 </html>
