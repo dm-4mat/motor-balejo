@@ -11,7 +11,7 @@ export default async function handler(req, res) {
   if (codigo && req.headers['x-codigo'] !== codigo) return res.status(401).json({ erro: 'codigo' });
 
   const { prompt, imagem, tipo } = req.body || {};
-  if (typeof prompt !== 'string' || typeof imagem !== 'string' || prompt.length > 8000 || imagem.length > 5_500_000)
+  if (typeof prompt !== 'string' || typeof imagem !== 'string' || prompt.length > 12000 || imagem.length > 5_500_000)
     return res.status(400).json({ erro: 'entrada' });
 
   try {
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
       headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({
         model: process.env.MODELO || 'claude-sonnet-5-5',
-        max_tokens: 4000,
+        max_tokens: 8000,
         messages: [{ role: 'user', content: [
           { type: 'image', source: { type: 'base64', media_type: tipo || 'image/jpeg', data: imagem } },
           { type: 'text', text: prompt + '\n\nResponda somente com o JSON.' }
