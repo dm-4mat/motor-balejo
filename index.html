@@ -773,5 +773,6 @@ preview('planta','nPlanta','pvPlanta');preview('refimg','nRef','pvRef');
   window.addEventListener('load',()=>setTimeout(checa,1500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checa()});window.addEventListener('online',checa);setInterval(checa,600000)})();
 </script>
 <script>if("serviceWorker" in navigator){let rec=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rec)return;rec=true;location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
+<script src="/nuvem.js" defer></script>
 </body>
 </html>
