@@ -274,7 +274,7 @@ function sugerir(tipo,v,pd,nome){let[cc,cf,ct]=AMB[tipo].cores;if(ACAB.caixa)cc=
    if(n>1)add('div',0,A,600,{},n-1);add('painel',A,0,621,{},2,cc,ct);
    if(!giro){const k=W<=1900?2:3;add('pcorrer',Math.round((W+18*(k-1))/k),A-51,18,{},k);add('kit',W,A+120,700)}}
  if(tipo==='sala'){const W=+v.w1||0;const rack=Math.min(W-400,2200);const k=rack>1100?2:1;const lc=Math.round(rack/k),rt=lc*k+2*X.tf+4;add('console',lc,370,450,{gavetas:consAtual()},k);add('painel',370,0,471,{regra:'Tamponamento lateral do console'},2,cc,ct);add('painel',rt,0,471,{regra:'Tampo e base do console'},2,cc,ct);
-   const H=pd-735;const p=Math.ceil(H/1200);add('fly',rt,Math.round(H/p),98,{},p,ct,cf)}
+   const H=pd-820-X.tf;const p=Math.ceil(H/1200);add('fly',rt,Math.round(H/p),98,{},p,ct,cf)}
  if(tipo==='banheiro'){add('balcao',+v.w1||800,500,450)}
  if(tipo==='lavanderia'){for(const l of split(+v.w1||1600,1000))add('sup',l,700,344)}
  return it}
@@ -579,7 +579,7 @@ async function gerarDescritivo(){if(!itens.length){$('stDesc').textContent='Adic
   ambs.forEach(([amb,lst],i)=>{const cx=12+(i%3)*cw,cy=22+Math.floor(i/3)*ch;let{el,larg}=montarParede(lst,amb,pd);el=el.filter(e=>!e.par).map(e=>e.k==='vao'?(/gelad/i.test(e.rot)?{...e,k:'geladeira'}:null):e).filter(Boolean);const meta=ambMeta[amb]||{};const wall=Math.max(+meta.w1||0,larg);
     const k=Math.min((cw-14)/wall,(ch-34)/1400);const ox=cx+6,oy=cy+14;doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(txt(amb.toUpperCase()),cx+2,cy+6);
     doc.setFillColor(200,200,200);doc.rect(ox,oy,wall*k,150*k,'F');
-    el.forEach(e=>{const prof={roup:600,tamp:e.it?(+e.it.P||600):600,sup:344,console:450,fly:98,pedra:600,geladeira:700,pcorrer:0}[e.k]??(+e.it?.P||530);if(!prof||e.k==='pedra')return;
+    el.forEach(e=>{const prof={roup:600,tamp:e.it?(+e.it.P||600):600,sup:344,console:450,fly:98,pedra:600,geladeira:700,pcorrer:0}[e.k]??(+e.it?.P||530);if(!prof||e.k==='pedra'||(e.k==='tamp'&&e.h<=X.tf+1&&e.w>X.tf+1))return;
       if(e.k==='sup'){doc.setLineDashPattern([0.8,0.8],0);doc.setDrawColor(40,90,160)}else{doc.setLineDashPattern([],0);doc.setDrawColor(40)}
       if(e.k==='geladeira'){doc.setLineDashPattern([0.8,0.8],0);doc.setDrawColor(120)}
       doc.setFillColor(...(e.k==='sup'||e.k==='geladeira'?[255,255,255]:rgb(e.k==='tamp'?COR_HEX[e.it?.cf]||'#DDD':'#F6F3EC')));
