@@ -273,8 +273,8 @@ function sugerir(tipo,v,pd,nome){let[cc,cf,ct]=AMB[tipo].cores;if(ACAB.caixa)cc=
    mods.forEach((l,i)=>{const lat=i===0||i===n-1;const gav=i<g;add('roup',l,A,600,{lateral:lat,cabideiro:gav,correr:!giro});if(gav)add('gint',l-2*X.tc,715,521,{caixa:false})});
    if(n>1)add('div',0,A,600,{},n-1);add('painel',A,0,621,{},2,cc,ct);
    if(!giro){const k=W<=1900?2:3;add('pcorrer',Math.round((W+18*(k-1))/k),A-51,18,{},k);add('kit',W,A+120,700)}}
- if(tipo==='sala'){const W=+v.w1||0;const rack=Math.min(W-400,2200);const k=rack>1100?2:1;add('console',Math.round(rack/k),370,450,{gavetas:consAtual()},k);add('painel',370,0,471,{},2,cc,ct);
-   const H=pd-735;const p=Math.ceil(H/1200);add('fly',rack+30,Math.round(H/p),98,{},p,ct,cf)}
+ if(tipo==='sala'){const W=+v.w1||0;const rack=Math.min(W-400,2200);const k=rack>1100?2:1;const lc=Math.round(rack/k),rt=lc*k+2*X.tf+4;add('console',lc,370,450,{gavetas:consAtual()},k);add('painel',370,0,471,{regra:'Tamponamento lateral do console'},2,cc,ct);add('painel',rt,0,471,{regra:'Tampo e base do console'},2,cc,ct);
+   const H=pd-735;const p=Math.ceil(H/1200);add('fly',rt,Math.round(H/p),98,{},p,ct,cf)}
  if(tipo==='banheiro'){add('balcao',+v.w1||800,500,450)}
  if(tipo==='lavanderia'){for(const l of split(+v.w1||1600,1000))add('sup',l,700,344)}
  return it}
@@ -388,6 +388,10 @@ function aplicarRegras(nome){const lay=LAY[nome];if(!lay||!lay.paredes)return 0;
         if(W&&r.x1<W-20&&!near(r.x1)&&!cfS(r.x1)){add({L:pd-zb,P,o:{regra:'Lateral do aéreo até o teto'},pos:{par:pi,x:r.x1,z:zb,v:true}});xb+=tf}
         add({L:Math.round(xb-xa),P,o:{regra:'Tamponamento inferior dos aéreos'},pos:{par:pi,x:xa,z:zb-tf,v:false}})}
       const gap=pd-top;if(gap>=20)add({L:Math.round(xb-xa),P:Math.round(gap),o:{regra:'Fechamento superior dos aéreos',fech:true,prof:Pm},pos:{par:pi,x:xa,z:top,v:false}})});
+    runs(da.filter(i=>i.tipo==='console')).forEach(r=>{const zb=Math.min(...r.its.map(i=>i.pos.z)),top=Math.max(...r.its.map(i=>i.pos.z+(+i.A)));const P=Math.max(...r.its.map(i=>+i.P))+21;let xa=r.x0,xb=r.x1;const oL={regra:'Tamponamento lateral do console'},oT={regra:'Tampo e base do console'};
+      if(r.x0>20&&!near(r.x0)){add({L:Math.round(top-zb),P,o:oL,pos:{par:pi,x:r.x0-tf,z:zb,v:true}});xa-=tf}
+      if(W&&r.x1<W-20&&!near(r.x1)){add({L:Math.round(top-zb),P,o:oL,pos:{par:pi,x:r.x1,z:zb,v:true}});xb+=tf}
+      const Lt=Math.round(xb-xa)+4;add({L:Lt,P,o:oT,pos:{par:pi,x:xa,z:top,v:false}});add({L:Lt,P,o:oT,pos:{par:pi,x:xa,z:zb-tf,v:false}})});
     runs(da.filter(i=>i.tipo==='roup'&&i.pos.z<400)).forEach(r=>{const top=Math.max(...r.its.map(i=>i.pos.z+(+i.A)));const P=Math.max(...r.its.map(i=>+i.P))+21;let xa=r.x0,xb=r.x1;const o={regra:'Tamponamento do roupeiro'};
       if(r.x0>20&&!near(r.x0)){add({L:top,P,o,pos:{par:pi,x:r.x0-tf,z:0,v:true}});xa-=tf}
       if(W&&r.x1<W-20&&!near(r.x1)){add({L:top,P,o,pos:{par:pi,x:r.x1,z:0,v:true}});xb+=tf}
@@ -536,9 +540,10 @@ function montarParede(lst,amb,pd){const el=[];
     const sups=[...exp('sup'),...exp('supbas')];let xs=x0;sups.forEach(s=>{el.push({k:'sup',x:xs,z:pd-100-s.A,w:+s.L,h:+s.A,it:s});xs+=+s.L});
     if(coz&&x>x0)x+=720}
   else{const sups=[...exp('sup'),...exp('supbas')];sups.forEach(s=>{el.push({k:'sup',x,z:pd-100-s.A,w:+s.L,h:+s.A,it:s});x+=+s.L})}
-  const cons=exp('console');if(cons.length){const x0=x;const tS=tamp.filter(p=>p.L<600);if(tS.length){el.push({k:'tamp',x,z:450-X.tf,w:X.tf,h:370+2*X.tf,it:tS[0]});x+=X.tf}
-    cons.forEach(c=>{el.push({k:'console',x,z:450,w:+c.L,h:+c.A,it:c});x+=+c.L});if(tS.length){el.push({k:'tamp',x,z:450-X.tf,w:X.tf,h:370+2*X.tf,it:tS[0]});x+=X.tf}
-    const fl=exp('fly');let zf=450+370+X.tf;fl.forEach(f=>{el.push({k:'fly',x:x0,z:zf,w:+f.L,h:+f.A,it:f});zf+=+f.A})}
+  const cons=exp('console');if(cons.length){const x0=x;const tS=tamp.filter(p=>p.L<600);const tT=tamp.find(p=>p.o&&p.o.regra==='Tampo e base do console');const hc=Math.max(...cons.map(c=>+c.A||370));const zl=tT?450:450-X.tf,hl=tT?hc:hc+2*X.tf;if(tS.length){el.push({k:'tamp',x,z:zl,w:X.tf,h:hl,it:tS[0]});x+=X.tf}
+    cons.forEach(c=>{el.push({k:'console',x,z:450,w:+c.L,h:+c.A,it:c});x+=+c.L});if(tS.length){el.push({k:'tamp',x,z:zl,w:X.tf,h:hl,it:tS[0]});x+=X.tf}
+    if(tT){el.push({k:'tamp',x:x0,z:450+hc,w:x-x0,h:X.tf,it:tT});el.push({k:'tamp',x:x0,z:450-X.tf,w:x-x0,h:X.tf,it:tT})}
+    const fl=exp('fly');let zf=450+hc+X.tf;fl.forEach(f=>{el.push({k:'fly',x:x0,z:zf,w:+f.L,h:+f.A,it:f});zf+=+f.A})}
   const outros=lst.filter(i=>!['roup','gint','pcorrer','gav','pia','balcao','sup','console','fly','painel','div','kit'].includes(i.tipo));
   outros.flatMap(i=>Array(+i.q||1).fill(i)).forEach(o=>{el.push({k:'outro',x,z:0,w:+o.L||400,h:+o.A||400,it:o});x+=(+o.L||400)+50});
   return {el,larg:Math.max(x,1)}}
@@ -568,8 +573,26 @@ async function gerarDescritivo(){if(!itens.length){$('stDesc').textContent='Adic
   const vdim=(x,y1,y2,lab,c=[0,0,0])=>{doc.setDrawColor(...c);doc.setLineWidth(0.15);doc.line(x,y1,x,y2);[y1,y2].forEach(y=>{doc.line(x-1.2,y,x+1.2,y);doc.line(x-0.8,y+0.8,x+0.8,y-0.8)});doc.setFontSize(5.8);cor(c);if(Math.abs(y2-y1)>3)doc.text(lab,x-1,(y1+y2)/2,{angle:90,align:'center'});preto()};
   const lbl=(x,y,w,h,it)=>{const fs=Math.max(4.2,Math.min(6.2,w/5.5));doc.setFontSize(fs);doc.setFont('helvetica','bold');preto();const ls=[`L. ${fmt(it.L)}mm`,`A. ${fmt(it.A)}mm`,`P. ${fmt(it.P)}mm`];if(h<9)ls.splice(1);ls.forEach((s,i)=>doc.text(s,x+w/2,y+h/2+(i-(ls.length-1)/2)*fs*0.42,{align:'center'}))};
 
+  let pgCapa=0;
+  // ---- planta baixa com a disposição dos módulos (1ª página)
+  nova('PLANTA BAIXA · DISPOSIÇÃO DOS MÓDULOS');const ambs=Object.entries(grupos);const cols=Math.min(3,ambs.length),rows=Math.ceil(ambs.length/3);const cw=(W-24)/cols,ch=(H-40)/rows;
+  ambs.forEach(([amb,lst],i)=>{const cx=12+(i%3)*cw,cy=22+Math.floor(i/3)*ch;let{el,larg}=montarParede(lst,amb,pd);el=el.filter(e=>!e.par).map(e=>e.k==='vao'?(/gelad/i.test(e.rot)?{...e,k:'geladeira'}:null):e).filter(Boolean);const meta=ambMeta[amb]||{};const wall=Math.max(+meta.w1||0,larg);
+    const k=Math.min((cw-14)/wall,(ch-34)/1400);const ox=cx+6,oy=cy+14;doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(txt(amb.toUpperCase()),cx+2,cy+6);
+    doc.setFillColor(200,200,200);doc.rect(ox,oy,wall*k,150*k,'F');
+    el.forEach(e=>{const prof={roup:600,tamp:e.it?(+e.it.P||600):600,sup:344,console:450,fly:98,pedra:600,geladeira:700,pcorrer:0}[e.k]??(+e.it?.P||530);if(!prof||e.k==='pedra')return;
+      if(e.k==='sup'){doc.setLineDashPattern([0.8,0.8],0);doc.setDrawColor(40,90,160)}else{doc.setLineDashPattern([],0);doc.setDrawColor(40)}
+      if(e.k==='geladeira'){doc.setLineDashPattern([0.8,0.8],0);doc.setDrawColor(120)}
+      doc.setFillColor(...(e.k==='sup'||e.k==='geladeira'?[255,255,255]:rgb(e.k==='tamp'?COR_HEX[e.it?.cf]||'#DDD':'#F6F3EC')));
+      doc.rect(ox+e.x*k,oy+150*k,Math.max(e.w*k,0.4),prof*k,e.k==='sup'||e.k==='geladeira'?'S':'FD')});
+    doc.setLineDashPattern([],0);hdim(ox,ox+wall*k,oy-2,fmt(wall));
+    {const fr=el.filter(e=>!['sup','pedra','fly','vao'].includes(e.k)&&e.w>0&&e.z<1200&&!(e.k==='tamp'&&e.h<=X.tf+1)).sort((a,b)=>a.x-b.x);let fim=-1e9;const ch=[];fr.forEach(e=>{if(e.x>=fim-1){ch.push(e);fim=e.x+e.w}});const pm=Math.max(0,...fr.map(e=>e.k==='geladeira'?700:e.k==='tamp'?(+e.it?.P||600):e.k==='console'?450:e.k==='roup'?600:(+e.it?.P||530)));const yc=oy+150*k+pm*k+4;ch.forEach(e=>hdim(ox+e.x*k,ox+(e.x+e.w)*k,yc,fmt(e.w)))}
+    if(+meta.w2>0){doc.setFillColor(200,200,200);doc.rect(ox+wall*k,oy,150*k,(+meta.w2)*k,'F');vdim(ox+wall*k+150*k+3,oy,oy+(+meta.w2)*k,fmt(meta.w2))}
+    doc.setFontSize(6.5);doc.setFont('helvetica','normal');doc.text('Linha cheia: inferiores, roupeiros e consoles · tracejado azul: aéreos · cotas: largura de cada módulo',cx+2,cy+ch-6)});
+  cor(VERM);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(txt(`PÉ DIREITO: A. ${pd}MM`),W/2,H-14,{align:'center'});preto();
+
+
   // ---- capa
-  nova();try{doc.addImage(LOGO_P,'PNG',14,11,30,8.3)}catch(e){}doc.setFont('helvetica','bold');doc.setFontSize(10);
+  nova();pgCapa=pag;try{doc.addImage(LOGO_P,'PNG',14,11,30,8.3)}catch(e){}doc.setFont('helvetica','bold');doc.setFontSize(10);
   [['Dados do Pedido',''],['Consultor Técnico','Kbalejo'],['Cliente',cli],['Data',hoje]].forEach(([a,b],i)=>{doc.setFont('helvetica','bold');doc.text(txt(a+':'),50,14+i*6);doc.setFont('helvetica','normal');doc.text(txt(b),88,14+i*6)});
   doc.setFillColor(220,220,220);doc.rect(14,46,160,8,'F');doc.setFont('helvetica','bold');doc.text(txt('Ambiente: '+Object.keys(grupos).join(', ').toUpperCase()).slice(0,90),16,51.5);
   doc.setFontSize(11);doc.text('MATERIAIS UTILIZADOS',14,64);doc.setFontSize(9.5);
@@ -586,21 +609,6 @@ async function gerarDescritivo(){if(!itens.length){$('stDesc').textContent='Adic
   doc.text(doc.splitTextToSize(txt(decl),99),184,34);
   doc.text('Projeto aprovado em ____ / ____ / ________',184,96);doc.line(184,118,284,118);doc.text('Assinatura do cliente',234,123,{align:'center'});
   cor(VERM);doc.setFont('helvetica','bold');doc.setFontSize(8.6);doc.text('***ESTE PROJETO CANCELA E SUBSTITUI QUALQUER PROJETO ANTERIOR***',234,134,{align:'center'});preto();
-
-  // ---- planta baixa esquemática
-  nova('PLANTA BAIXA (ESQUEMÁTICA)');const ambs=Object.entries(grupos);const cols=Math.min(3,ambs.length),rows=Math.ceil(ambs.length/3);const cw=(W-24)/cols,ch=(H-40)/rows;
-  ambs.forEach(([amb,lst],i)=>{const cx=12+(i%3)*cw,cy=22+Math.floor(i/3)*ch;let{el,larg}=montarParede(lst,amb,pd);el=el.filter(e=>!e.par).map(e=>e.k==='vao'?(/gelad/i.test(e.rot)?{...e,k:'geladeira'}:null):e).filter(Boolean);const meta=ambMeta[amb]||{};const wall=Math.max(+meta.w1||0,larg);
-    const k=Math.min((cw-14)/wall,(ch-34)/1400);const ox=cx+6,oy=cy+14;doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(txt(amb.toUpperCase()),cx+2,cy+6);
-    doc.setFillColor(200,200,200);doc.rect(ox,oy,wall*k,150*k,'F');
-    el.forEach(e=>{const prof={roup:600,tamp:e.it?(+e.it.P||600):600,sup:344,console:450,fly:98,pedra:600,geladeira:700,pcorrer:0}[e.k]??(+e.it?.P||530);if(!prof||e.k==='pedra')return;
-      if(e.k==='sup'){doc.setLineDashPattern([0.8,0.8],0);doc.setDrawColor(40,90,160)}else{doc.setLineDashPattern([],0);doc.setDrawColor(40)}
-      if(e.k==='geladeira'){doc.setLineDashPattern([0.8,0.8],0);doc.setDrawColor(120)}
-      doc.setFillColor(...(e.k==='sup'||e.k==='geladeira'?[255,255,255]:rgb(e.k==='tamp'?COR_HEX[e.it?.cf]||'#DDD':'#F6F3EC')));
-      doc.rect(ox+e.x*k,oy+150*k,Math.max(e.w*k,0.4),prof*k,e.k==='sup'||e.k==='geladeira'?'S':'FD')});
-    doc.setLineDashPattern([],0);hdim(ox,ox+wall*k,oy-2,fmt(wall));
-    if(+meta.w2>0){doc.setFillColor(200,200,200);doc.rect(ox+wall*k,oy,150*k,(+meta.w2)*k,'F');vdim(ox+wall*k+150*k+3,oy,oy+(+meta.w2)*k,fmt(meta.w2))}
-    doc.setFontSize(6.5);doc.setFont('helvetica','normal');doc.text('Linha cheia: inferiores e roupeiros · tracejado azul: aéreos',cx+2,cy+ch-6)});
-  cor(VERM);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(txt(`PÉ DIREITO: A. ${pd}MM`),W/2,H-14,{align:'center'});preto();
 
   // ---- pranchas por ambiente: fechada e aberta
   for(const[amb,lst]of ambs){let{el,larg}=montarParede(lst,amb,pd);el=el.filter(e=>!e.par).map(e=>e.k==='vao'?(/gelad/i.test(e.rot)?{...e,k:'geladeira'}:null):e).filter(Boolean);
@@ -666,7 +674,7 @@ async function gerarDescritivo(){if(!itens.length){$('stDesc').textContent='Adic
       while(resto.length){nova(`${amb.toUpperCase()} · ${modo==='FECHADA'?'MÓDULOS':'PEÇAS, MEDIDAS E ESPESSURAS'} (continuação)`);let cx=14,cy=24;doc.setFontSize(7);
         while(resto.length){const l=resto[0];if(cy>H-16){if(cx>100)break;cx+=92;cy=24}doc.setFont('helvetica',l.b?'bold':'normal');if(l.s)cor([90,90,90]);doc.text(doc.splitTextToSize(txt(l.t),88)[0],cx,cy);preto();cy+=3.6;resto.shift()}}}}
   // rodapés com número de página
-  const tot=doc.getNumberOfPages();for(let i=1;i<=tot;i++){doc.setPage(i);if(i>1){try{doc.addImage(LOGO_P,'PNG',W-30,7.5,20,5.5)}catch(e){}}doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(90);doc.text(txt(`${proj} · ${cli} · ${X.n} · pág. ${i}/${tot}`),W-9,H-8,{align:'right'})}
+  const tot=doc.getNumberOfPages();for(let i=1;i<=tot;i++){doc.setPage(i);if(i!==pgCapa){try{doc.addImage(LOGO_P,'PNG',W-30,7.5,20,5.5)}catch(e){}}doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(90);doc.text(txt(`${proj} · ${cli} · ${X.n} · pág. ${i}/${tot}`),W-9,H-8,{align:'right'})}
   const blob=doc.output('blob');const nome=`Descritivo_${proj.replace(/[^\w]+/g,'_')}.pdf`;
   if(downloads){try{await downloads.save({filename:nome,data:blob});$('stDesc').textContent=`Descritivo gerado: ${tot} páginas.`}catch(e){$('stDesc').textContent='O download foi recusado ou cancelado.'}}
   else{$('stDesc').textContent='Downloads indisponíveis nesta visualização.'}}
