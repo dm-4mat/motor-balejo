@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="versao" content="202612081545">
+<meta name="versao" content="202612081600">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#581A04">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -331,7 +331,7 @@ function consAtual(){return 2}   // frentes do console seguem o modelo de porta;
 portaIcons();
  for(const id of ['corCaixa','corFrente']){const v=$(id).value;optCores($(id),0);$(id).value=v||'34'}$('corFrente').value='78';
  $('acFrente').value=ACAB.frente;$('acTamp').value=ACAB.tamp;$('acCaixa').value=ACAB.caixa;$('acPux').value=ACAB.pux;
- const salvaAc=ev=>{if(ev&&ev.target&&ev.target.id==='acMod'){const m=$('acMod').value;if(m==='aba'&&!/^aba/.test($('acPux').value))$('acPux').value='aba-anod';if(m==='gola'&&!/^gola/.test($('acPux').value))$('acPux').value='gola-anod'}ACAB={...ACAB,frente:$('acFrente').value,tamp:$('acTamp').value,caixa:$('acCaixa').value,pux:$('acPux').value,modelo:$('acMod').value};try{localStorage.setItem('motorAcab',JSON.stringify(ACAB))}catch(e){}render()};
+ const salvaAc=ev=>{if(ev&&ev.target&&ev.target.id==='acMod'&&!(window.__lendoIA&&ACAB.puxEscolhido)){const m=$('acMod').value;if(m==='aba'&&!/^aba/.test($('acPux').value))$('acPux').value='aba-anod';if(m==='gola'&&!/^gola/.test($('acPux').value))$('acPux').value='gola-anod'}ACAB={...ACAB,frente:$('acFrente').value,tamp:$('acTamp').value,caixa:$('acCaixa').value,pux:$('acPux').value,modelo:$('acMod').value};if(ev&&ev.target&&ev.target.id==='acPux'){ACAB.puxEscolhido=true;let n=0;itens.forEach(it=>{if(!it.auto&&!['painel','fly','div','kit'].includes(it.tipo)&&!(it.o&&it.o.portas===false)){it.pux=ACAB.pux;n++}});if(n){salvar();typeof aviso==='function'&&aviso('Puxador '+((PUX[ACAB.pux]||[ACAB.pux])[0])+' aplicado em '+n+' módulo(s).',3000)}}try{localStorage.setItem('motorAcab',JSON.stringify(ACAB))}catch(e){}render()};
  ['acFrente','acTamp','acCaixa','acPux','acMod'].forEach(id=>$(id).onchange=salvaAc);
  $('acAplicar').onclick=()=>{itens=itens.map(it=>{const n={...it,pux:ACAB.pux,mod:ACAB.modelo};const tampLike=['painel','fly'].includes(it.tipo)||it.o.portas===false&&it.cc!=='34';if(ACAB.frente&&!tampLike)n.cf=ACAB.frente;if(ACAB.tamp&&tampLike){n.cf=ACAB.tamp;if(it.o.portas===false)n.cc=ACAB.tamp}if(ACAB.caixa&&!(it.o.portas===false&&it.cc!=='34'))n.cc=ACAB.caixa;return n});salvar();render();typeof aviso==='function'&&aviso('Acabamentos aplicados em todos os itens.',3000)}}
 function montarOpcoes(){const t=TIPOS[$('tipo').value];[$('L').value,$('A').value,$('P').value]=t.d;$('opcoes').innerHTML='';
@@ -378,16 +378,18 @@ function aplicarRegras(nome){const lay=LAY[nome];if(!lay||!lay.paredes)return 0;
   const novo=[];const add=o=>novo.push({amb:nome,tipo:'painel',A:0,q:1,cc:'34',cf:corT,mod:'reta',pux:'cava',auto:true,...o});
   const runs=arr=>{const s=arr.slice().sort((a,b)=>a.pos.x-b.pos.x);const r=[];for(const i of s){const l=r[r.length-1];if(l&&i.pos.x<=l.x1+30){l.its.push(i);l.x1=Math.max(l.x1,i.pos.x+(+i.L))}else r.push({x0:i.pos.x,x1:i.pos.x+(+i.L),its:[i]})}return r};
   const toca=(pi,f)=>da0.some(i=>i.pos.par!==pi&&f(i)&&lay.paredes[i.pos.par]&&(i.pos.x<=20||i.pos.x+(+i.L)>=(+lay.paredes[i.pos.par].larg||0)-20));
-  const ehInf=i=>['balcao','pia','gav'].includes(i.tipo)&&i.pos.z<400,ehSup=i=>i.tipo==='sup'&&i.pos.z>=1200;
+  const ehInf=i=>['balcao','pia','gav','tempero'].includes(i.tipo)&&i.pos.z<400,ehSup=i=>['sup','supbas'].includes(i.tipo)&&i.pos.z>=1200;
   lay.paredes.forEach((pw,pi)=>{const W=+pw.larg||0;const da=da0.filter(i=>i.pos.par===pi);
     const cIni=(f,lim)=>x=>x<lim&&toca(pi,f),cFim=(f,lim)=>x=>W&&x>W-lim&&toca(pi,f);const ciI=cIni(ehInf,750),cfI=cFim(ehInf,750),ciS=cIni(ehSup,400),cfS=cFim(ehSup,400);
     const vert=da.filter(i=>i.tipo==='painel'&&i.pos.v),tall=vert.filter(i=>+i.L>=1500);
     const near=x=>vert.some(p=>Math.abs(p.pos.x-x)<=40||Math.abs(p.pos.x+tf-x)<=40);
-    const sups=da.filter(i=>i.tipo==='sup'&&i.pos.z>=1200);
+    const sups=da.filter(i=>['sup','supbas'].includes(i.tipo)&&i.pos.z>=1200);
     sups.forEach(s=>{const x0=s.pos.x,x1=x0+(+s.L);const e=tall.find(p=>p.pos.x<=x0+5&&p.pos.x>=x0-tf-60),d=tall.find(p=>p.pos.x>=x1-5&&p.pos.x<=x1+60);
       const gel=(lay.vaos||[]).some(v=>v.par===pi&&/gelad/i.test(v.rot||'')&&v.x<x1&&v.x+(v.L||0)>x0);
       if((e&&d)||(gel&&(e||d))){const Pt=Math.max(+((e||{}).P)||0,+((d||{}).P)||0);if(Pt>0){s.P=Math.max(300,Pt-21);s.o={...s.o,geladeira:true}}}});
-    runs(da.filter(i=>['balcao','pia','gav'].includes(i.tipo)&&i.pos.z<400)).forEach(r=>{const h=Math.max(...r.its.map(i=>i.pos.z+(+i.A)));const P=Math.max(...r.its.map(i=>+i.P))+21;const o={regra:'Tamponamento lateral do balcão'};
+    // forno de embutir sem o balcão na lista: o vão conta como módulo (não é ponta livre da bancada)
+    const vForno=(lay.vaos||[]).filter(v=>v.par===pi&&/forno/i.test(v.rot||'')&&v.z<500&&!da.some(i=>ehInf(i)&&i.pos.x<v.x+v.L-50&&v.x+50<i.pos.x+(+i.L))).map(v=>({tipo:'vao',L:v.L,A:670,P:530,pos:{par:pi,x:v.x,z:200}}));
+    runs([...da.filter(ehInf),...vForno]).forEach(r=>{const h=Math.max(...r.its.map(i=>i.pos.z+(+i.A)));const P=Math.max(...r.its.map(i=>+i.P))+21;const o={regra:'Tamponamento lateral do balcão'};
       if(r.x0>20&&!near(r.x0)&&!ciI(r.x0))add({L:h,P,o,pos:{par:pi,x:r.x0-tf,z:0,v:true}});
       if(W&&r.x1<W-20&&!near(r.x1)&&!cfI(r.x1))add({L:h,P,o,pos:{par:pi,x:r.x1,z:0,v:true}})});
     sups.filter(i=>i.o&&i.o.geladeira).forEach(s=>{const top=s.pos.z+(+s.A),gap=pd-top;if(gap>=20)add({L:+s.L,P:Math.round(gap),o:{regra:'Fechamento superior do aéreo da geladeira',fech:true,prof:+s.P},pos:{par:pi,x:s.pos.x,z:top,v:false}})});
@@ -497,7 +499,7 @@ Cores (código - nome): 34 Branco TX, 77 Bianco Ravena, 56 Alessi, 60 Floripa, 7
     const nome=(mapa[r&&r.ambiente]||'Ambiente')+' (imagem sugerida)';let n=0;
     itens=itens.filter(it=>it.amb!==nome);
     const cf=CORES[r&&r.cor_frente]?r.cor_frente:'78',ct=CORES[r&&r.cor_tamponamento]?r.cor_tamponamento:cf;const avisosRef=[];
-    const lay={paredes:[],vaos:[],img:await miniatura(f)};const pxIA=r&&PUX[r.puxador]?r.puxador:null;const mdIA=r&&MODP[r.modelo_porta]?r.modelo_porta:null;
+    const lay={paredes:[],vaos:[],img:await miniatura(f)};const pxSug=r&&PUX[r.puxador]?r.puxador:null;const pxIA=ACAB.puxEscolhido&&PUX[ACAB.pux]?ACAB.pux:pxSug;if(pxSug&&pxIA!==pxSug)setTimeout(()=>aviso('A IA sugeriu o puxador '+PUX[pxSug][0]+'; mantive a sua escolha ('+PUX[pxIA][0]+'). Para usar o da imagem, troque no seletor de puxador.',9000),11000);const mdIA=r&&MODP[r.modelo_porta]?r.modelo_porta:null;
     let par=(r&&Array.isArray(r.paredes))?r.paredes.slice(0,3):[];
     if(!par.length&&r&&Array.isArray(r.itens))par=[{lado:'frente',modulos:r.itens}];
     par.forEach((p,pi)=>{const mods=(p.modulos||[]).filter(m=>TIPOS[m.tipo]);const vs=p.vaos||[];
@@ -522,7 +524,7 @@ Cores (código - nome): 34 Branco TX, 77 Bianco Ravena, 56 Alessi, 60 Floripa, 7
           if(a0>=c0&&a1<=c1){avisosRef.push('aéreo na frente da coifa retirado');return false}
           if(a0<c0){it.L=Math.round(c0-a0)}else{it.pos.x=Math.round(c1);it.L=Math.round(a1-c1)}
           if(+it.L<300){avisosRef.push('aéreo estreito ao lado da coifa retirado');return false}avisosRef.push('aéreo ajustado para não invadir a coifa');return true})})});
-    lay.ct=ct;LAY[nome]=lay;salvaLay();refPendente=false;const nReg=aplicarRegras(nome);if(avisosRef.length)setTimeout(()=>aviso('Ajustes na leitura da imagem: '+[...new Set(avisosRef)].join('; ')+'.',9000),1500);if(mdIA){IA_SUG=mdIA;$('acMod').value=mdIA;$('acMod').dispatchEvent(new Event('change'));modIcons()}swUpd();
+    lay.ct=ct;LAY[nome]=lay;salvaLay();refPendente=false;const nReg=aplicarRegras(nome);if(avisosRef.length)setTimeout(()=>aviso('Ajustes na leitura da imagem: '+[...new Set(avisosRef)].join('; ')+'.',9000),1500);if(mdIA){IA_SUG=mdIA;$('acMod').value=mdIA;window.__lendoIA=true;try{$('acMod').dispatchEvent(new Event('change'))}finally{window.__lendoIA=false}modIcons()}swUpd();
     salvar();render();aviso(n?`${n} módulos criados a partir da imagem${nReg?` + ${nReg} tamponamentos/fechamentos pelas regras de projeto`:''}. Toque em Ver em 3D para comparar.`:'Não reconheci módulos na imagem.');$('status').textContent=n?`${n} módulos criados na posição da imagem${r.leitura?': '+r.leitura:r.resumo?': '+r.resumo:''} Confira as medidas e veja em 3D.`:'Não reconheci módulos na imagem.'}
   catch(e){if(e&&e.code==='limite'){$('status').textContent='Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.';aviso('Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.',9000)}else if(e&&e.code==='codigo'){pedirCodigo();$('status').textContent='Código de acesso inválido ou não salvo: digite no topo da tela, clique em Salvar e envie de novo.'}else{$('status').textContent='Não consegui ler a imagem sugerida.';aviso('Não consegui ler a imagem sugerida. Tente de novo ou use outra imagem.')}}
   finally{ligarIA()}};
