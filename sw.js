@@ -1,4 +1,4 @@
-const CACHE='kbalejo-v19';
+const CACHE='kbalejo-v20';
 const ARQ=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',
  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
  'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
