@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="versao" content="202612081125">
+<meta name="versao" content="202612081545">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#581A04">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -247,7 +247,7 @@ const gavAlt=(A,N)=>Math.max(80,Math.min(250,Math.floor((A-3*(N+1))/N-50)));
 // Calibrado no Promob: Balcão Superior 1 Porta 400x670x344 e Balcão Porta Temperos 200x670x530
 if(T['CESTOTEMP']==null)T['CESTOTEMP']=178.49;
 function portasMod(m,L,A,f){if(L<600)m.merge(porta(L-4,A-6,f),1);else m.merge(porta(L/2-3.5,A-6,f),2)}
-function normalizaMod(it){if(!it||!it.o)return it;if((it.tipo==='balcao'||it.tipo==='pia')&&+it.L<=300&&it.o.portas!==false&&!it.o.nicho){it.tipo='tempero';it.o={portas:true}}return it}
+function normalizaMod(it){if(!it||!it.o)return it;if((it.tipo==='balcao'||it.tipo==='pia')&&+it.L<=250&&it.o.portas!==false&&!it.o.nicho&&!it.o.forno){it.tipo='tempero';it.o={portas:true}}return it}
 const OPC={gavetas:['Frentes do console',2,[[1,'1 gaveta'],[2,'2 gavetas'],[3,'3 gavetas'],['bas','Porta basculante (pistão)'],['aero','Basculante Aero Plus'],[0,'Nicho aberto']]],aero:['Articulador Aero Plus (no lugar do pistão)',false],portas:['Incluir portas/frentes',true],lateral:['Com lateral própria',true],cabideiro:['Cabideiro (no lugar das prateleiras)',false],correr:['Para porta de correr',false],caixa:['Com caixa própria',true]};
 
 // ---------- sugestão por planta ----------
@@ -374,7 +374,7 @@ function calc(it){const m=TIPOS[it.tipo].f(+it.L,+it.A,+it.P,it.cc,it.cf,it.o);l
 function aplicarRegras(nome){const lay=LAY[nome];if(!lay||!lay.paredes)return 0;
   itens=itens.filter(i=>!(i.amb===nome&&i.auto));
   const pd=+$('pd').value||2600,tf=X.tf;const da0=itens.filter(i=>i.amb===nome&&i.pos);
-  const corT=ACAB.tamp||(da0.find(i=>i.tipo==='painel')||{}).cf||(da0.find(i=>i.o&&i.o.nicho)||{}).cc||'34';
+  const corT=lay.ct||ACAB.tamp||(da0.find(i=>i.tipo==='painel')||{}).cf||(da0.find(i=>i.o&&i.o.nicho)||{}).cc||'34';
   const novo=[];const add=o=>novo.push({amb:nome,tipo:'painel',A:0,q:1,cc:'34',cf:corT,mod:'reta',pux:'cava',auto:true,...o});
   const runs=arr=>{const s=arr.slice().sort((a,b)=>a.pos.x-b.pos.x);const r=[];for(const i of s){const l=r[r.length-1];if(l&&i.pos.x<=l.x1+30){l.its.push(i);l.x1=Math.max(l.x1,i.pos.x+(+i.L))}else r.push({x0:i.pos.x,x1:i.pos.x+(+i.L),its:[i]})}return r};
   const toca=(pi,f)=>da0.some(i=>i.pos.par!==pi&&f(i)&&lay.paredes[i.pos.par]&&(i.pos.x<=20||i.pos.x+(+i.L)>=(+lay.paredes[i.pos.par].larg||0)-20));
@@ -405,7 +405,7 @@ function aplicarRegras(nome){const lay=LAY[nome];if(!lay||!lay.paredes)return 0;
       if(W&&r.x1<W-20&&!near(r.x1)){add({L:top,P,o,pos:{par:pi,x:r.x1,z:0,v:true}});xb+=tf}
       add({L:Math.round(xb-xa),P,o,pos:{par:pi,x:xa,z:top,v:false}})})});
   itens.push(...novo);return novo.length}
-function desc(it){const t={...TIPOS[it.tipo]};if(['balcao','pia','sup'].includes(it.tipo)&&+it.L<600)t.n=t.n.replace('2 portas','1 porta');if(it.o&&it.o.nicho&&it.o.portas===false&&['balcao','pia','sup'].includes(it.tipo))t.n=t.n.replace(/ (de pia )?[12] portas?$/,'').replace('Balcão','Nicho inferior').replace('Superior','Nicho superior').replace('Balcão de pia','Nicho inferior');const dims=it.tipo==='div'?`${it.A}×${it.P}`:it.tipo==='painel'?`${it.L}×${it.P}`:`${it.L}×${it.A}${it.P?'×'+it.P:''}`;
+function desc(it){const t={...TIPOS[it.tipo]};if(it.tipo==='balcao'&&it.o&&it.o.forno){t.n='Balcão do forno';}else if(['balcao','pia','sup'].includes(it.tipo)&&+it.L<600)t.n=t.n.replace('2 portas','1 porta');if(it.o&&it.o.nicho&&it.o.portas===false&&!it.o.forno&&['balcao','pia','sup'].includes(it.tipo))t.n=t.n.replace(/ (de pia )?[12] portas?$/,'').replace('Balcão','Nicho inferior').replace('Superior','Nicho superior').replace('Balcão de pia','Nicho inferior');const dims=it.tipo==='div'?`${it.A}×${it.P}`:it.tipo==='painel'?`${it.L}×${it.P}`:`${it.L}×${it.A}${it.P?'×'+it.P:''}`;
   const op=[];if(it.o.cabideiro)op.push('c/ cabideiro');if(it.o.correr)op.push('p/ correr');if(it.o.caixa===false)op.push('sem caixa');if(it.o.lateral===false)op.push('sem lateral');
   {const md=modDe(it);if(it.o.portas!==false&&!['painel','fly','div','kit'].includes(it.tipo)&&md!=='reta')op.push(md==='vidro'&&!['gav','console'].includes(it.tipo)?'porta de vidro (preço não incluso)':'modelo '+MODP[md])}
   const px=PUX[pxDe(it)];if(px&&it.o.portas!==false&&!['painel','fly','div','kit','pcorrer'].includes(it.tipo))op.push(px[0].toLowerCase());return `${it.o&&it.o.regra?it.o.regra:t.n} ${dims}${op.length?' · '+op.join(', '):''}`}
@@ -478,6 +478,15 @@ Passos:
 7. Nichos abertos (sem porta) entram como o módulo correspondente (roup, balcao ou sup) com opcoes {"portas":false,"nicho":true}; se o interior for de madeira, use "madeira":true. Informe também "prateleiras": quantidade de prateleiras que você vê dentro do nicho (0 se for vão único) e "led":true se houver iluminação no nicho. Mantenha a largura real de cada nicho.
 8. Cama, criado-mudo solto, sofá e mesa não são orçados: liste a cama em "vaos" com rotulo "cama", x, L (largura da cama) e A (altura do colchão, ~550), na parede da cabeceira.
 9. Tamponamentos visíveis (laterais de acabamento, painel entre módulos, painel até o teto) entram como tipo "painel" com orientacao "vertical" (L = altura, P = profundidade) ou "horizontal" (L = comprimento, P = profundidade), sempre com x e z.
+10. Conferências antes de responder (erros que já aconteceram):
+- Forno de embutir no inferior: além do vão "forno", liste o módulo que o recebe: tipo "balcao" com a largura do vão e opcoes {"forno":true,"portas":false}. Torre quente (forno alto): tipo "sup" do piso com o vão "forno" dentro.
+- Coifa: liste o vão "coifa" centralizado no cooktop. Nenhum aéreo fica na frente da coifa: os aéreos começam onde a coifa termina (ou terminam onde ela começa).
+- Porta-temperos ("tempero") é só a frente estreita (até 250 mm) que puxa para fora, como gaveta. Porta estreita que abre com dobradiça é "balcao" de 1 porta com a largura dela (mesmo com 300 ou 350 mm).
+- Gaveteiro: conte as frentes de gaveta uma a uma e informe opcoes {"gavetas":N} com o número exato (2, 3 ou 4). Uma gaveta rasa em cima conta como gaveta.
+- Pia: o módulo embaixo da cuba é tipo "pia" (balcão de pia, sem fundo, por causa do encanamento), com a largura do módulo que fica sob a cuba, mesmo que a imagem mostre gavetas ali; diga isso na "leitura".
+- Modelo da porta: "reta" para frentes lisas. "provence" só se a porta tiver moldura/almofada em relevo visível. Linha de alumínio contínua na largura inteira da porta ou gaveta (em cima das gavetas, embaixo dos aéreos) = "modelo_porta":"gola" e "puxador":"gola-anod". Puxador de alumínio curto só na borda da porta = "aba". Sem nada visível = "cava".
+- Cor: se laterais, painéis, tamponamentos e o interior dos nichos têm a mesma cor das frentes, "cor_tamponamento" = "cor_frente". Só use cores diferentes quando a imagem mostrar cores diferentes.
+- Canto em L: se os balcões ou aéreos viram a esquina (módulo de canto, porta na lateral, aéreo de canto), existe a parede 1 ("direita" ou "esquerda"); liste os módulos dela, mesmo que apareçam em perspectiva.
 Devolva SOMENTE um JSON, nesta ordem de campos:
 {"leitura":"1 a 3 frases descrevendo, parede por parede e da esquerda para a direita, o que você vê","ambiente":"cozinha|sala|casal|solteiro|banheiro|lavanderia","resumo":"uma frase","cor_frente":"código","cor_tamponamento":"código","puxador":"código","modelo_porta":"código","paredes":[{"lado":"frente","largura":mm,"modulos":[{"tipo":"...","x":mm,"z":mm,"L":mm,"A":mm,"P":mm,"orientacao":"vertical","opcoes":{}}],"vaos":[{"rotulo":"geladeira","x":mm,"z":0,"L":700,"A":1900}]}]}
 Responda sempre com módulos e vãos de TODAS as paredes visíveis.
@@ -487,7 +496,7 @@ Cores (código - nome): 34 Branco TX, 77 Bianco Ravena, 56 Alessi, 60 Floripa, 7
     const mapa={cozinha:'Cozinha',sala:'Sala / home',casal:'Dormitório casal',solteiro:'Dormitório solteiro',banheiro:'Banheiro',lavanderia:'Lavanderia'};
     const nome=(mapa[r&&r.ambiente]||'Ambiente')+' (imagem sugerida)';let n=0;
     itens=itens.filter(it=>it.amb!==nome);
-    const cf=CORES[r&&r.cor_frente]?r.cor_frente:'78',ct=CORES[r&&r.cor_tamponamento]?r.cor_tamponamento:cf;
+    const cf=CORES[r&&r.cor_frente]?r.cor_frente:'78',ct=CORES[r&&r.cor_tamponamento]?r.cor_tamponamento:cf;const avisosRef=[];
     const lay={paredes:[],vaos:[],img:await miniatura(f)};const pxIA=r&&PUX[r.puxador]?r.puxador:null;const mdIA=r&&MODP[r.modelo_porta]?r.modelo_porta:null;
     let par=(r&&Array.isArray(r.paredes))?r.paredes.slice(0,3):[];
     if(!par.length&&r&&Array.isArray(r.itens))par=[{lado:'frente',modulos:r.itens}];
@@ -499,8 +508,21 @@ Cores (código - nome): 34 Branco TX, 77 Bianco Ravena, 56 Alessi, 60 Floripa, 7
         const op=m.opcoes||{};const nicho=!!(op.nicho||op.portas===false);const it={amb:nome,tipo:m.tipo,L,A:Math.round(+m.A||0),P:Math.round(+m.P||0),q:Math.max(1,Math.round(+m.qtd||1)),cc:nicho&&op.madeira!==false?ct:'34',cf:m.tipo==='painel'||m.tipo==='fly'?ct:cf,o:{portas:true,lateral:true,caixa:true,...op,...(nicho?{portas:false}:{})}};
         if(pxIA)it.pux=pxIA;if(MODP[m.modelo])it.mod=m.modelo;else if(mdIA)it.mod=mdIA;if(!SEMPOS.includes(m.tipo)){it.q=1;it.pos={par:pi,x:Math.round((+m.x||0)*k),z:Math.round(+m.z||0),v:vert}}
         normalizaMod(it);itens.push(it);n++});
-      vs.forEach(v=>lay.vaos.push({par:pi,x:Math.round((+v.x||0)*k),z:Math.round(+v.z||0),L:Math.round((+v.L||0)*k),A:Math.round(+v.A||0),rot:String(v.rotulo||'')}))});
-    LAY[nome]=lay;salvaLay();refPendente=false;const nReg=aplicarRegras(nome);if(mdIA){IA_SUG=mdIA;$('acMod').value=mdIA;$('acMod').dispatchEvent(new Event('change'));modIcons()}swUpd();
+      vs.forEach(v=>lay.vaos.push({par:pi,x:Math.round((+v.x||0)*k),z:Math.round(+v.z||0),L:Math.round((+v.L||0)*k),A:Math.round(+v.A||0),rot:String(v.rotulo||'')}));
+      // forno de embutir no inferior: o balcão do forno entra no orçamento (a IA às vezes só marca o vão)
+      const daP=()=>itens.filter(it=>it.amb===nome&&it.pos&&it.pos.par===pi);
+      lay.vaos.filter(v=>v.par===pi&&/forno/i.test(v.rot)&&v.z<500).forEach(v=>{
+        const tem=daP().some(it=>(+it.pos.z||0)<500&&['balcao','pia','gav','tempero'].includes(it.tipo)&&it.pos.x<v.x+v.L-50&&v.x+50<it.pos.x+(+it.L));
+        if(tem)return;const zb=(daP().find(it=>['balcao','pia','gav','tempero'].includes(it.tipo))||{pos:{z:200}}).pos.z;
+        itens.push({amb:nome,tipo:'balcao',L:v.L,A:670,P:530,q:1,cc:'34',cf,pux:pxIA||undefined,mod:mdIA||undefined,o:{portas:false,lateral:true,caixa:true,forno:true},pos:{par:pi,x:v.x,z:zb,v:false}});n++;avisosRef.push('balcão do forno incluído')});
+      // aéreo não fica na frente da coifa: recorta o aéreo que invade o vão da coifa
+      lay.vaos.filter(v=>v.par===pi&&/coifa|depurador/i.test(v.rot)).forEach(v=>{const c0=v.x,c1=v.x+v.L;
+        itens=itens.filter(it=>{if(it.amb!==nome||!it.pos||it.pos.par!==pi||!['sup','supbas'].includes(it.tipo)||(+it.pos.z||0)<1000)return true;
+          const a0=it.pos.x,a1=a0+(+it.L);if(a1<=c0+20||a0>=c1-20)return true;
+          if(a0>=c0&&a1<=c1){avisosRef.push('aéreo na frente da coifa retirado');return false}
+          if(a0<c0){it.L=Math.round(c0-a0)}else{it.pos.x=Math.round(c1);it.L=Math.round(a1-c1)}
+          if(+it.L<300){avisosRef.push('aéreo estreito ao lado da coifa retirado');return false}avisosRef.push('aéreo ajustado para não invadir a coifa');return true})})});
+    lay.ct=ct;LAY[nome]=lay;salvaLay();refPendente=false;const nReg=aplicarRegras(nome);if(avisosRef.length)setTimeout(()=>aviso('Ajustes na leitura da imagem: '+[...new Set(avisosRef)].join('; ')+'.',9000),1500);if(mdIA){IA_SUG=mdIA;$('acMod').value=mdIA;$('acMod').dispatchEvent(new Event('change'));modIcons()}swUpd();
     salvar();render();aviso(n?`${n} módulos criados a partir da imagem${nReg?` + ${nReg} tamponamentos/fechamentos pelas regras de projeto`:''}. Toque em Ver em 3D para comparar.`:'Não reconheci módulos na imagem.');$('status').textContent=n?`${n} módulos criados na posição da imagem${r.leitura?': '+r.leitura:r.resumo?': '+r.resumo:''} Confira as medidas e veja em 3D.`:'Não reconheci módulos na imagem.'}
   catch(e){if(e&&e.code==='limite'){$('status').textContent='Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.';aviso('Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.',9000)}else if(e&&e.code==='codigo'){pedirCodigo();$('status').textContent='Código de acesso inválido ou não salvo: digite no topo da tela, clique em Salvar e envie de novo.'}else{$('status').textContent='Não consegui ler a imagem sugerida.';aviso('Não consegui ler a imagem sugerida. Tente de novo ou use outra imagem.')}}
   finally{ligarIA()}};
