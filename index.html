@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="versao" content="202612081045">
+<meta name="versao" content="202612081125">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#581A04">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -118,7 +118,6 @@ details summary{cursor:pointer;font-weight:600;font-size:13px}
       <div style="grid-column:1/-1"><span class="mi-t">Modelo de porta</span><select id="acMod" hidden></select><div id="modIcons" class="mi-g" role="radiogroup" aria-label="Modelo de porta"></div></div>
       <label>Puxador<select id="acPux"></select></label>
       <div><span class="mi-t">Porta do roupeiro</span><div id="portaIcons" class="mi-g mi-g3" role="radiogroup" aria-label="Porta do roupeiro"></div></div>
-      <div style="grid-column:1/-1"><span class="mi-t">Console da sala</span><div id="consIcons" class="mi-g mi-g6" role="radiogroup" aria-label="Frentes do console"></div></div>
     </div>
     <p class="note" style="margin:6px 0 0">Vale para os próximos módulos gerados. <button class="x" id="acAplicar" style="min-height:26px">Aplicar nos itens da lista</button></p>
   </section>
@@ -307,7 +306,7 @@ function modIcons(){const g=$('modIcons');if(!g)return;const cur=$('acMod').valu
     b.innerHTML=`<svg viewBox="0 0 40 30" aria-hidden="true"><rect x="2" y="3" width="17.6" height="26" fill="#F2EFE8" stroke="#8F8A82" stroke-width="1"/><rect x="20.4" y="3" width="17.6" height="26" fill="#F2EFE8" stroke="#8F8A82" stroke-width="1"/>${MOD_SVG[k]||''}</svg><span>${MOD_CURTO[k]||v}</span>`;b.setAttribute('aria-label',v);
     b.onclick=()=>{const old=$('acMod').value;$('acMod').value=k;$('acMod').dispatchEvent(new Event('change'));if(itens.length&&old!==k){let n=0;itens.forEach(it=>{if(!it.mod||it.mod===old){it.mod=k;if(k==='aba'||k==='gola')it.pux=ACAB.pux;n++}});if(n){salvar();render();typeof aviso==='function'&&aviso('Modelo '+MODP[k]+' aplicado em '+n+' módulo(s).',2500)}}modIcons()};g.appendChild(b)}const inf=document.createElement('p');inf.className='mi-i';inf.textContent=MODP[cur]+(MOD_TAG[cur]?' · '+MOD_TAG[cur]:'')+(IA_SUG===cur?' · sugerido pela IA a partir da foto (toque em outro para trocar)':IA_SUG?' · a IA sugeriu '+MODP[IA_SUG]:'');g.after(inf);const o=g.nextElementSibling.nextElementSibling;if(o&&o.classList.contains('mi-i'))o.remove()}
 modIcons();
-// Seletores: porta do roupeiro (giro/correr) e frentes do console (seguem o modelo de porta)
+// Seletor da porta do roupeiro (giro/correr); as frentes do console seguem o modelo de porta
 function salvaAcab(){try{localStorage.setItem('motorAcab',JSON.stringify(ACAB))}catch(e){}}
 function aplicarPortaDorm(modo){const pd=+$('pd').value||2600;let n=0;const ambs=[...new Set(itens.filter(i=>i.tipo==='roup').map(i=>i.amb))];
   ambs.forEach(a=>{let correr=modo==='correr';if(!modo){const v=ambMeta[a];if(!v||v.livre==null)return;correr=(+v.livre||0)<600}
@@ -328,24 +327,15 @@ function portaIcons(){const g=$('portaIcons');if(!g)return;const cur=ACAB.porta|
     b.onclick=()=>{ACAB.porta=k;salvaAcab();const n=aplicarPortaDorm(k);if(n){salvar();render();typeof aviso==='function'&&aviso(NM[k]+' aplicada em '+n+' dormitório(s).',2500)}portaIcons()};g.appendChild(b)}
   let inf=g.nextElementSibling;if(!inf||!inf.classList.contains('mi-i')){inf=document.createElement('p');inf.className='mi-i';g.after(inf)}
   inf.textContent=cur==='correr'?'Correr: caixa até 140 mm do teto, folhas + kit de trilhos':cur==='giro'?'Giro: deixe ao menos 600 mm livres na frente':'Giro se houver 600 mm livres na frente; senão, correr'}
-function consAtual(){const c=ACAB.cons;return c==null||c===''?2:(isNaN(+c)?c:+c)}
-function consIcons(){const g=$('consIcons');if(!g)return;const cur=consAtual();const md=$('acMod').value||'reta',mdc=MOD_CONS.includes(md)?md:'reta';g.innerHTML='';
-  const tira=(y,h)=>mdc==='gola'?`<rect x="5" y="${y}" width="30" height="2" fill="#3A3734"/>`:mdc==='aba'?`<rect x="10" y="${y-.8}" width="20" height="1.6" rx=".5" fill="#A8A39A"/>`:mdc==='zdoor'?`<rect x="5" y="${y}" width="30" height="1.6" fill="#BDB8AF"/>`:mdc==='ydoor'?`<rect x="5" y="${y}" width="30" height="1.8" fill="#A7AAAE"/>`:mdc==='provence'?`<rect x="8" y="${y+1.5}" width="24" height="${Math.max(1,h-3)}" fill="none" stroke="#8F8A82" stroke-width=".6"/>`:'';
-  const NM={1:'1 gaveta',2:'2 gavetas',3:'3 gavetas',bas:'Porta basculante (pistão)',aero:'Basculante Aero Plus',0:'Nicho aberto'},CT={1:'1 gav.',2:'2 gav.',3:'3 gav.',bas:'Basc.',aero:'Aero',0:'Nicho'};
-  for(const N of [1,2,3,'bas','aero',0]){let s='<rect x="4" y="7" width="32" height="17" fill="#E9E4DA" stroke="#8F8A82"/>';if(N==='bas'||N==='aero'){s+='<rect x="5" y="7.6" width="30" height="15.8" fill="#F7F4EE" stroke="#8F8A82" stroke-width=".6"/>'+tira(7.6,15.8)+(N==='aero'?'<path d="M8 6 L13 2 L18 6" fill="none" stroke="#3A3734" stroke-width=".9"/><path d="M22 6 L27 2 L32 6" fill="none" stroke="#3A3734" stroke-width=".9"/>':'<path d="M8 6 L16 1.5" stroke="#3A3734" stroke-width="1"/><path d="M32 6 L24 1.5" stroke="#3A3734" stroke-width="1"/>')}else if(N){const h=17/N;for(let i=0;i<N;i++){const y=7+i*h;s+=`<rect x="5" y="${(y+.6).toFixed(1)}" width="30" height="${(h-1.2).toFixed(1)}" fill="#F7F4EE" stroke="#8F8A82" stroke-width=".6"/>`+tira(y+.6,h-1.2)}}else s+='<rect x="6" y="9" width="28" height="13" fill="#D8D1C4"/>';
-    const b=document.createElement('button');b.type='button';b.className='mi';b.setAttribute('role','radio');b.setAttribute('aria-checked',N===cur?'true':'false');b.title=NM[N];b.setAttribute('aria-label',NM[N]);
-    b.innerHTML=`<svg viewBox="0 0 40 30" aria-hidden="true">${s}</svg><span>${CT[N]}</span>`;
-    b.onclick=()=>{ACAB.cons=N;salvaAcab();let n=0;itens.forEach(it=>{if(it.tipo==='console'){it.o={...it.o,gavetas:N};n++}});if(n){salvar();render();typeof aviso==='function'&&aviso(NM[N]+' aplicado em '+n+' console(s).',2500)}consIcons()};g.appendChild(b)}
-  let inf=g.nextElementSibling;if(!inf||!inf.classList.contains('mi-i')){inf=document.createElement('p');inf.className='mi-i';g.after(inf)}
-  inf.textContent='Frentes no modelo '+MODP[mdc]+(mdc!==md?' ('+MODP[md]+' não existe em frente de console)':'')}
-portaIcons();consIcons();$('acMod').addEventListener('change',consIcons);
+function consAtual(){return 2}   // frentes do console seguem o modelo de porta; padrão 2 gavetas (ajuste no próprio módulo)
+portaIcons();
  for(const id of ['corCaixa','corFrente']){const v=$(id).value;optCores($(id),0);$(id).value=v||'34'}$('corFrente').value='78';
  $('acFrente').value=ACAB.frente;$('acTamp').value=ACAB.tamp;$('acCaixa').value=ACAB.caixa;$('acPux').value=ACAB.pux;
  const salvaAc=ev=>{if(ev&&ev.target&&ev.target.id==='acMod'){const m=$('acMod').value;if(m==='aba'&&!/^aba/.test($('acPux').value))$('acPux').value='aba-anod';if(m==='gola'&&!/^gola/.test($('acPux').value))$('acPux').value='gola-anod'}ACAB={...ACAB,frente:$('acFrente').value,tamp:$('acTamp').value,caixa:$('acCaixa').value,pux:$('acPux').value,modelo:$('acMod').value};try{localStorage.setItem('motorAcab',JSON.stringify(ACAB))}catch(e){}render()};
  ['acFrente','acTamp','acCaixa','acPux','acMod'].forEach(id=>$(id).onchange=salvaAc);
  $('acAplicar').onclick=()=>{itens=itens.map(it=>{const n={...it,pux:ACAB.pux,mod:ACAB.modelo};const tampLike=['painel','fly'].includes(it.tipo)||it.o.portas===false&&it.cc!=='34';if(ACAB.frente&&!tampLike)n.cf=ACAB.frente;if(ACAB.tamp&&tampLike){n.cf=ACAB.tamp;if(it.o.portas===false)n.cc=ACAB.tamp}if(ACAB.caixa&&!(it.o.portas===false&&it.cc!=='34'))n.cc=ACAB.caixa;return n});salvar();render();typeof aviso==='function'&&aviso('Acabamentos aplicados em todos os itens.',3000)}}
 function montarOpcoes(){const t=TIPOS[$('tipo').value];[$('L').value,$('A').value,$('P').value]=t.d;$('opcoes').innerHTML='';
-  for(const o of t.o){if(Array.isArray(OPC[o][2])){const l=document.createElement('label');const s=document.createElement('select');s.id='op_'+o;for(const[v,n]of OPC[o][2])s.add(new Option(n,v));s.value=o==='gavetas'&&ACAB.cons!=null?ACAB.cons:OPC[o][1];l.append(OPC[o][0],s);$('opcoes').appendChild(l);continue}const l=document.createElement('label');l.className='check';const i=document.createElement('input');i.type='checkbox';i.id='op_'+o;i.checked=o==='correr'&&ACAB.porta?ACAB.porta==='correr':OPC[o][1];l.append(i,OPC[o][0]);$('opcoes').appendChild(l)}}
+  for(const o of t.o){if(Array.isArray(OPC[o][2])){const l=document.createElement('label');const s=document.createElement('select');s.id='op_'+o;for(const[v,n]of OPC[o][2])s.add(new Option(n,v));s.value=OPC[o][1];l.append(OPC[o][0],s);$('opcoes').appendChild(l);continue}const l=document.createElement('label');l.className='check';const i=document.createElement('input');i.type='checkbox';i.id='op_'+o;i.checked=o==='correr'&&ACAB.porta?ACAB.porta==='correr':OPC[o][1];l.append(i,OPC[o][0]);$('opcoes').appendChild(l)}}
 $('tipo').onchange=montarOpcoes;montarOpcoes();
 
 const AICO={'cozinha': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10h14v7H3zM3 10V5h14v5M7 13h1M12 13h1M10 3v2'/></svg>", 'sala': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M3 15h14M5 15v-4h10v4M4 11V8h12v3M6 4h8v3H6z'/></svg>", 'casal': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M2 16V6M18 16v-5H2M5 11V8h4v3M11 11V8h4v3'/></svg>", 'solteiro': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M4 16V6M16 16v-5H4M7 11V8h5v3'/></svg>", 'banheiro': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10h14v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM5 10V5a2 2 0 0 1 4 0'/></svg>", 'lavanderia': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M4 3h12v14H4zM4 7h12'/><circle cx='10' cy='12' r='3'/></svg>"};
