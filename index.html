@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="versao" content="202612021659">
+<meta name="versao" content="202612081045">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#581A04">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -349,11 +349,29 @@ function montarOpcoes(){const t=TIPOS[$('tipo').value];[$('L').value,$('A').valu
 $('tipo').onchange=montarOpcoes;montarOpcoes();
 
 const AICO={'cozinha': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10h14v7H3zM3 10V5h14v5M7 13h1M12 13h1M10 3v2'/></svg>", 'sala': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M3 15h14M5 15v-4h10v4M4 11V8h12v3M6 4h8v3H6z'/></svg>", 'casal': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M2 16V6M18 16v-5H2M5 11V8h4v3M11 11V8h4v3'/></svg>", 'solteiro': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M4 16V6M16 16v-5H4M7 11V8h5v3'/></svg>", 'banheiro': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10h14v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM5 10V5a2 2 0 0 1 4 0'/></svg>", 'lavanderia': "<svg viewBox='0 0 20 20' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M4 3h12v14H4zM4 7h12'/><circle cx='10' cy='12' r='3'/></svg>"};
-function cartoesAmb(pref={}){$('ambs').innerHTML='';
-  for(const[k,a]of Object.entries(AMB)){const d=document.createElement('div');d.className='amb-card';
-    const on=pref[k]?true:(Object.keys(pref).length?false:k==='cozinha');
-    d.innerHTML=`<label class="check"><input type="checkbox" id="amb_${k}" ${on?'checked':''}><span style="color:var(--acc);display:flex">${AICO[k]||''}</span>${a.n}</label><div class="grid">${a.campos.map(([c,n,def])=>`<label>${n}<input type="number" id="amb_${k}_${c}" value="${pref[k]&&pref[k][c]!=null?Math.round(pref[k][c]):def}"></label>`).join('')}</div>`;
-    $('ambs').appendChild(d)}}
+// ambientes do projeto: criados a partir da leitura da planta (um cartão por cômodo: 2 banheiros = 2 cartões)
+let AMBS=[];try{AMBS=JSON.parse(localStorage.getItem('balejoAmbs')||'[]')||[]}catch(e){AMBS=[]}
+const salvaAmbs=()=>{try{localStorage.setItem('balejoAmbs',JSON.stringify(AMBS))}catch(e){}};
+const TIPO_AMB=t=>{t=String(t||'').toLowerCase();return AMB[t]?t:/coz|gourmet/.test(t)?'cozinha':/sala|home|estar|tv|living/.test(t)?'sala':/casal|su[ií]te|master/.test(t)?'casal':/solteir|quarto|dorm/.test(t)?'solteiro':/banh|lavabo|wc/.test(t)?'banheiro':/lavand|servi/.test(t)?'lavanderia':null};
+// numera os repetidos: Banheiro, Banheiro 2, Banheiro 3…
+function nomeiaAmbs(lst){const tot={},cont={};lst.forEach(x=>tot[x.tipo]=(tot[x.tipo]||0)+1);lst.forEach(x=>{cont[x.tipo]=(cont[x.tipo]||0)+1;x.nome=AMB[x.tipo].n+(cont[x.tipo]>1?' '+cont[x.tipo]:'')});return lst}
+// aceita a lista nova [{tipo,cômodo,w1…}] e o formato antigo {cozinha:{w1…},…}
+function ambsDaLeitura(r){let lst=[];
+  if(Array.isArray(r))lst=r.map(x=>({tipo:TIPO_AMB(x&&(x.tipo||x.nome)),comodo:String(x&&(x.comodo||x.nome)||''),src:x||{}}));
+  else if(r&&typeof r==='object')lst=Object.entries(r).map(([k,x])=>({tipo:TIPO_AMB(k),comodo:'',src:x||{}}));
+  lst=lst.filter(x=>x.tipo).map(x=>{const v={};for(const[c,,def]of AMB[x.tipo].campos)v[c]=x.src[c]!=null&&x.src[c]!==''?Math.round(+x.src[c]||0):def;return{tipo:x.tipo,comodo:x.comodo,on:true,v}});
+  const ordem=Object.keys(AMB);lst.sort((a,b)=>ordem.indexOf(a.tipo)-ordem.indexOf(b.tipo));return nomeiaAmbs(lst)}
+function cartoesAmb(leitura){if(leitura!==undefined){AMBS=ambsDaLeitura(leitura);salvaAmbs()}const box=$('ambs');box.innerHTML='';
+  AMBS.forEach((x,i)=>{const a=AMB[x.tipo];if(!a)return;const d=document.createElement('div');d.className='amb-card';
+    d.innerHTML=`<div style="display:flex;align-items:center;gap:4px"><label class="check" style="flex:1"><input type="checkbox" id="amb_${i}" ${x.on!==false?'checked':''}><span style="color:var(--acc);display:flex">${AICO[x.tipo]||''}</span>${esc(x.nome)}${x.comodo&&x.comodo.toLowerCase()!==x.nome.toLowerCase()?` <span class="note" style="margin:0">(${esc(x.comodo)})</span>`:''}</label><button type="button" class="amb-del" data-i="${i}" title="Tirar este ambiente" aria-label="Tirar ${esc(x.nome)}" style="padding:0 8px;min-height:0;line-height:20px">×</button></div><div class="grid">${a.campos.map(([c,n])=>`<label>${n}<input type="number" id="amb_${i}_${c}" data-i="${i}" data-c="${c}" value="${Math.round(+x.v[c]||0)}"></label>`).join('')}</div>`;
+    box.appendChild(d)});
+  const add=document.createElement('div');add.className='amb-add';add.style.cssText='grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center';
+  add.innerHTML=(AMBS.length?'':'<p class="note" style="margin:0;flex-basis:100%">Leia a planta para criar os ambientes: o motor cria um cartão para cada cômodo que encontrar (ex.: 2 banheiros = 2 cartões). Sem planta, adicione à mão:</p>')+`<select id="ambNovo" aria-label="Ambiente para adicionar" style="width:auto;flex:0 1 220px">${Object.entries(AMB).map(([k,a])=>`<option value="${k}">${a.n}</option>`).join('')}</select><button type="button" id="ambAdd">+ Ambiente</button>`;
+  box.appendChild(add);
+  box.querySelectorAll('input[type=checkbox][id^=amb_]').forEach(c=>c.onchange=()=>{const i=+c.id.slice(4);if(AMBS[i]){AMBS[i].on=c.checked;salvaAmbs()}});
+  box.querySelectorAll('input[data-c]').forEach(e=>e.onchange=()=>{const x=AMBS[+e.dataset.i];if(x){x.v[e.dataset.c]=+e.value||0;salvaAmbs()}});
+  box.querySelectorAll('.amb-del').forEach(b=>b.onclick=()=>{AMBS.splice(+b.dataset.i,1);nomeiaAmbs(AMBS);salvaAmbs();cartoesAmb()});
+  $('ambAdd').onclick=()=>{const t=$('ambNovo').value,v={};for(const[c,,def]of AMB[t].campos)v[c]=def;AMBS.push({tipo:t,comodo:'',on:true,v});const ordem=Object.keys(AMB);AMBS.sort((a,b)=>ordem.indexOf(a.tipo)-ordem.indexOf(b.tipo));nomeiaAmbs(AMBS);salvaAmbs();cartoesAmb()}}
 cartoesAmb();
 
 function fatores(){return{fc:1,fv:1}}
@@ -418,9 +436,9 @@ document.querySelectorAll('input[name=linha]').forEach(r=>r.onchange=()=>{X=LINH
 $('add').onclick=()=>{const t=TIPOS[$('tipo').value];const o={};for(const k of t.o){const e=$('op_'+k);o[k]=e.tagName==='SELECT'?(isNaN(+e.value)?e.value:+e.value):e.checked}
   itens.push({amb:'Avulsos',tipo:$('tipo').value,L:+$('L').value,A:+$('A').value,P:+$('P').value,q:+$('Q').value||1,cc:$('corCaixa').value,cf:$('corFrente').value,o});salvar();render()};
 $('gerar').onclick=()=>{if($('refimg').files[0]&&refPendente){$('lerRef').onclick();return}const pd=+$('pd').value||2600;let n=0;
-  for(const[k,a]of Object.entries(AMB)){if(!$('amb_'+k).checked)continue;const v={};for(const[c]of a.campos)v[c]=$(`amb_${k}_${c}`).value;
-    itens=itens.filter(it=>it.amb!==a.n);ambMeta[a.n]=v;const s=sugerir(k,v,pd,a.n);itens.push(...s);n+=s.length}
-  try{localStorage.setItem('balejoAmb',JSON.stringify(ambMeta))}catch(e){}salvar();render();$('status').textContent=n?`${n} linhas sugeridas. Revise e remova o que não fizer sentido.`:'Marque pelo menos um ambiente.'};
+  AMBS.forEach((x,i)=>{const ck=$('amb_'+i);if(!ck||!ck.checked||!AMB[x.tipo])return;const v={};for(const[c]of AMB[x.tipo].campos)v[c]=$(`amb_${i}_${c}`).value;
+    itens=itens.filter(it=>it.amb!==x.nome);ambMeta[x.nome]=v;const s=sugerir(x.tipo,v,pd,x.nome);itens.push(...s);n+=s.length});
+  try{localStorage.setItem('balejoAmb',JSON.stringify(ambMeta))}catch(e){}salvar();render();$('status').textContent=n?`${n} linhas sugeridas. Revise e remova o que não fizer sentido.`:(AMBS.length?'Marque pelo menos um ambiente.':'Leia a planta para criar os ambientes ou adicione um à mão.')};
 $('limpar').onclick=()=>{itens=[];salvar();render()};
 
 render();
@@ -440,11 +458,11 @@ $('ler').onclick=async()=>{const f=$('planta').files[0];if(!f){$('status').textC
   $('ler').disabled=true;$('status').textContent='Lendo a planta…';
   try{
     const prompt=`Você lê plantas baixas de casas para projeto de móveis planejados. Leia as cotas da imagem e devolva SOMENTE um JSON, sem texto fora dele, neste formato:
-{"pe_direito":numero_mm_ou_null,"ambientes":{"cozinha":{"w1":mm,"w2":mm},"sala":{"w1":mm},"casal":{"w1":mm,"livre":mm},"solteiro":{"w1":mm,"livre":mm},"banheiro":{"w1":mm},"lavanderia":{"w1":mm}}}
-Regras: inclua só ambientes que existem na planta. Medidas em milímetros (cotas em metros: multiplique por 1000). cozinha.w1 = maior parede livre para a pia; w2 = segunda parede se a cozinha comportar L, senão 0. sala.w1 = parede mais longa sem portas (TV). casal = maior quarto; solteiro = outro quarto; w1 = parede para o roupeiro (geralmente a da porta ou uma parede cheia), livre = profundidade do quarto menos 600 do roupeiro menos o comprimento da cama (2000 casal, 1900 solteiro). banheiro.w1 = largura para o gabinete (padrão 800). lavanderia.w1 = parede do tanque.`;
+{"pe_direito":numero_mm_ou_null,"ambientes":[{"tipo":"cozinha","comodo":"nome na planta","w1":mm,"w2":mm},{"tipo":"sala","comodo":"...","w1":mm},{"tipo":"casal","comodo":"...","w1":mm,"livre":mm},{"tipo":"solteiro","comodo":"...","w1":mm,"livre":mm},{"tipo":"banheiro","comodo":"...","w1":mm},{"tipo":"lavanderia","comodo":"...","w1":mm}]}
+Regras: "ambientes" é uma LISTA com UM item para CADA cômodo da planta que recebe móveis: se a planta tiver 2 banheiros, devolva 2 itens "banheiro"; 3 quartos = 1 "casal" (o maior ou a suíte) + 2 "solteiro". Lavabo conta como "banheiro"; área de serviço como "lavanderia"; varanda gourmet como "cozinha"; sala de estar e jantar juntas contam como 1 "sala". Não inclua circulação, hall, varanda simples nem garagem. "comodo" = o nome escrito na planta (ex.: "Suíte", "Banho social"). Inclua só cômodos que existem na planta. Medidas em milímetros (cotas em metros: multiplique por 1000). cozinha.w1 = maior parede livre para a pia; w2 = segunda parede se a cozinha comportar L, senão 0. sala.w1 = parede mais longa sem portas (TV). casal = maior quarto; solteiro = outro quarto; w1 = parede para o roupeiro (geralmente a da porta ou uma parede cheia), livre = profundidade do quarto menos 600 do roupeiro menos o comprimento da cama (2000 casal, 1900 solteiro). banheiro.w1 = largura para o gabinete (padrão 800). lavanderia.w1 = parede do tanque.`;
     const r=await ia.json(prompt,f);
     if(r&&r.pe_direito)$('pd').value=Math.round(r.pe_direito);
-    cartoesAmb(r&&r.ambientes?r.ambientes:{});$('status').textContent='Medidas lidas da planta. Confira, ajuste e marque os ambientes que o cliente quer.'}
+    cartoesAmb(r&&r.ambientes?r.ambientes:[]);$('status').textContent=AMBS.length?`Planta lida: ${AMBS.length} ambiente${AMBS.length>1?'s':''} criado${AMBS.length>1?'s':''} (${AMBS.map(x=>x.nome).join(', ')}). Confira as medidas e desmarque o que o cliente não quer.`:'Planta lida, mas não encontrei cômodos com móveis. Adicione os ambientes à mão.'}
   catch(e){if(e&&e.code==='limite')aviso('Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.',9000);$('status').textContent=e&&e.code==='limite'?'Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.':e&&e.code==='not_granted'?'Leitura não autorizada: preencha à mão.':e&&e.code==='codigo'?'Código de acesso inválido: informe o código no topo da tela.':'Não consegui ler a planta. Preencha as medidas à mão.'}
   finally{ligarIA()}};
 // ---------- imagem sugerida (foto ou render) ----------
