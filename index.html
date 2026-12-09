@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="versao" content="202612090010">
+<meta name="versao" content="202612090700">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#581A04">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -189,9 +189,9 @@ const MODP={"reta": "Reta", "aba": "Aba", "gola": "Gola", "zdoor": "Z DOOR", "wd
 const AVISO_VIDRO='Portas de vidro (parceiro Vimeportas) não estão inclusas no orçamento: o preço delas é cotado à parte.';
 let ACAB={frente:'',tamp:'',caixa:'',pux:'cava',modelo:'reta'};try{ACAB={...ACAB,...JSON.parse(localStorage.getItem('motorAcab')||'{}')}}catch(e){}
 const CAVAS=['cavam','cavaj'];const pxDe=it=>CAVAS.includes(modDe(it))?'cava':PUX[it.pux]?it.pux:(PUX[ACAB.pux]?ACAB.pux:'cava');
-const FMOD={cavaj:1,cavam:1,zdoor:1.663,wdoor:1.661,ydoor:1.731,provence:1.457,gola:1.473,vdoor:1.144};
+const FMOD={zdoor:1.663,wdoor:1.661,ydoor:1.731,provence:1.457,gola:1.473,vdoor:1.144};
 const FMODD={zdoor:2.489,wdoor:2.489,ydoor:2.284,gola:1.735,vdoor:1.509};
-if(T&&T['AJNICHO']==null)T['AJNICHO']=42.8*((T['PRA6X80']||4.17)/4.17);
+if(T&&T['PFJ-12_INOX']==null)T['PFJ-12_INOX']=322.03;if(T&&T['USICAVAM']==null)T['USICAVAM']=109.4;if(T&&T['AJNICHO']==null)T['AJNICHO']=42.8*((T['PRA6X80']||4.17)/4.17);
 const MOD_CONS=['reta','aba','gola','zdoor','ydoor','provence'];
 const SO_STD=['zdoor','ydoor'];const linhaSel=()=>{const r=document.querySelector('input[name=linha]:checked');return r?r.value:'standard'};const modOk=m=>!(linhaSel()==='light'&&SO_STD.includes(m));
 const modDe=it=>{let m=MODP[it.mod]?it.mod:(MODP[ACAB.modelo]?ACAB.modelo:'reta');if(!modOk(m))m='reta';return it.tipo==='console'&&!MOD_CONS.includes(m)?'reta':m};
@@ -373,6 +373,8 @@ function fatores(){return{fc:1,fv:1}}
 function calc(it){const m=TIPOS[it.tipo].f(+it.L,+it.A,+it.P,it.cc,it.cf,it.o);let base=0;const cat={};
   if(modDe(it)==='vidro'){for(const p of m.pecas)if(p.nome==='Porta'&&p.cor!=null){const m2=r3(p.c*p.l/1e6)*p.qtd;m.itens[`MDF${p.esp}-${p.cor}`]-=m2;m.itens['2']-=m2;m.itens[`BORDA${fb(p.esp)}-${p.cor}`]-=r3(2*(p.c+p.l)/1000)*p.qtd}}
   {const px=PUX[pxDe(it)];if(px&&px[1]){let n=0,mm=0;for(const p of m.pecas)if((p.nome==='Porta'&&!(px[2]==='m'&&modDe(it)==='gola'))||(p.nome==='Frente de gaveta'&&!(px[2]==='m'&&it.tipo==='console'&&modDe(it)==='gola'))){n+=p.qtd;mm+=p.c*p.qtd}if(n){if(px[2]==='m'){m.add(px[1],r3(mm/1000));m.add(px[1].replace('Perfil Gola','Tampinha Gola'),2*n)}else m.add(px[1],n)}}}
+  // Cava J: perfil J-12 inox (tabela 4MAT R$ 322,03/m) em balcões, pias e porta-temperos (1) e gaveteiros (2); Cava M: usinagem cava nas frentes (≈ R$ 109,40/m de frente)
+  {const md=modDe(it);if(md==='cavaj'&&['balcao','pia','gav','tempero'].includes(it.tipo)&&!(it.o&&it.o.portas===false))m.add('PFJ-12_INOX',r3((+it.L/1000)*(it.tipo==='gav'?2:1)));if(md==='cavam'){let mm=0;for(const p of m.pecas)if((p.nome==='Porta'||p.nome==='Frente de gaveta')&&p.cor!=null)mm+=p.c*p.qtd;if(mm)m.add('USICAVAM',r3(mm/1000))}}
   {const fm=(it.tipo==='roup'&&FMODD[modDe(it)])||FMOD[modDe(it)];if(fm){let dc=0;for(const p of m.pecas)if((p.nome==='Porta'||(it.tipo==='console'&&p.nome==='Frente de gaveta'))&&p.cor!=null){const m2=r3(p.c*p.l/1e6)*p.qtd;dc+=m2*((T[`MDF${p.esp}-${p.cor}`]||0)+(T['2']||0))+r3(2*(p.c+p.l)/1000)*p.qtd*(T[`BORDA${fb(p.esp)}-${p.cor}`]||0)}const v=dc*(fm-1);if(v>0){base+=v;cat['Modelo de porta']=(cat['Modelo de porta']||0)+v}}}
   for(const[r,q]of Object.entries(m.itens)){const v=q*(T[r]||0);base+=v;const k=r.startsWith('MDF')?'Chapas MDF':r.startsWith('BORDA')?'Fita de borda':r==='2'?'Operações':'Ferragens e acessórios';cat[k]=(cat[k]||0)+v}return{base,cat}}
 // Regras de projeto (skills Promob): tamponamentos, laterais e fechamento dos aéreos, aéreo da geladeira
