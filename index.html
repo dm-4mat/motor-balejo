@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="versao" content="202612091330">
+<meta name="versao" content="202612091430">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#581A04">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -201,6 +201,7 @@ function ajustaModLinha(){if(linhaSel()!=='light')return 0;let n=0;if(SO_STD.inc
   if(n&&typeof aviso==='function')aviso('Z DOOR e Y DOOR só existem nas linhas Standard e Premium: '+n+' módulo(s) da linha Light voltaram para a porta Reta.',6000);return n}
 const temVidro=()=>itens.some(i=>modDe(i)==='vidro'&&i.o.portas!==false&&!['painel','fly','div','kit','gav','console'].includes(i.tipo));
 const LINHAS = {light:{n:'Linha Light',tc:15,tf:15},standard:{n:'Linha Standard',tc:15,tf:18},premium:{n:'Linha Premium',tc:18,tf:18}};
+const tambE=o=>{const e=+(o&&o.esp)||0;if(e<=18)return 0;return X===LINHAS.light?(e<=36?30:45):(e<=36?36:45)};
 const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const r3 = v => Math.round(v*1000)/1000;
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -238,7 +239,9 @@ const TIPOS = {
  supbas:{n:'Aéreo basculante',d:[800,400,344],o:['portas','aero'],f(L,A,P,c,f,o){const t=X.tc,d=2*t,m=new Lista();m.peca(L-d,P,t,c,2*(L-d),2,'Base e tampo');m.peca(A-22,L-22,6,c,0,1,'Fundo');m.peca(A,P,t,c,A+2*P,2,'Lateral');if(!o.aero)prat(m,L,P,c,54,A<=900?1:2);m.peca(L-d,80,18,null,0,2,'Travessa de fixação (MDP)');fix(m,24,68,P<250?'cavilha':'minifix');m.add('BUCHA8',4);m.add('PRA6X80',4);basc(m,L,A,f,!!o.aero,o.portas);return m}},
  tempero:{n:'Balcão porta-temperos',d:[200,670,530],o:['portas'],f(L,A,P,c,f,o){const t=X.tc,d=2*t,m=new Lista();m.peca(L-d,P,t,c,L-d+60,1,'Base');m.peca(A,P,t,c,A+2*P,2,'Lateral');m.peca(L-d,80,t,c,2*(L-d),1,'Travessa frontal');m.peca(A-11,L-22,6,c,0,1,'Fundo');m.peca(L-d,80,18,null,0,1,'Travessa traseira (MDP)');fix(m,16,44);m.add('BUCHA8',2);m.add('PRA6X80',2);m.add('CESTOTEMP',1);if(o.portas)m.merge(frente(L-4,A-6,f),1);return m}},
  fly:{n:'Painel Fly 18 mm',d:[2230,982,98],o:[],f(L,A,P,c,f){const m=new Lista();m.peca(L,A,18,f,2*(L+A),1,'Painel Fly');m.peca(A,80,18,c,2*A+160,2,'Estrutura vertical');m.peca(L-36,80,18,c,2*(L-36),2,'Estrutura horizontal');m.peca(A-36,80,18,null,0,1,'Travessa central (MDP)');m.add('CTNL',9);m.add('PRA3.5x14',18);m.add('Multi Click',9);fix(m,12);return m}},
- painel:{n:'Tamponamento / painel',d:[2600,0,621],o:[],f(L,A,P,c,f){const m=new Lista();m.peca(L,P,X.tf,f,2*(L+P),1,'Tamponamento');return m}},
+ painel:{n:'Tamponamento / painel',d:[2600,0,621],o:['esp'],f(L,A,P,c,f,o){const m=new Lista();const e=tambE(o);if(!e){m.peca(L,P,X.tf,f,2*(L+P),1,'Tamponamento');return m}
+  // tamburato (painel acima de 18 mm): duas chapas da linha com 4 fitas cada (30 = 2×15 Light; 36 = 2×18 Standard/Premium); o de 45 leva miolo de réguas de 15 × 80 (2 longas + travessas)
+  const fc=e===36?18:15;m.peca(L,P,fc,f,2*(L+P),2,`Tamburato ${e} mm`);if(e===45){m.peca(L,80,15,null,0,2,'Miolo do tamburato');m.peca(Math.max(0,P-160),80,15,null,0,Math.max(2,Math.ceil(L/600)+1),'Miolo do tamburato')}return m}},
  portaAv:{n:'Porta avulsa',d:[396.5,664,0],o:[],f(L,A,P,c,f){return porta(L,A,f)}},
  frenteAv:{n:'Frente de gaveta avulsa',d:[496,163.8,0],o:[],f(L,A,P,c,f){return frente(L,A,f)}},
 };
@@ -253,7 +256,7 @@ const gavAlt=(A,N)=>Math.max(80,Math.min(250,Math.floor((A-3*(N+1))/N-50)));
 if(T['CESTOTEMP']==null)T['CESTOTEMP']=178.49;
 function portasMod(m,L,A,f){if(L<600)m.merge(porta(L-4,A-6,f),1);else m.merge(porta(L/2-3.5,A-6,f),2)}
 function normalizaMod(it){if(!it||!it.o)return it;if((it.tipo==='balcao'||it.tipo==='pia')&&+it.L<=250&&it.o.portas!==false&&!it.o.nicho&&!it.o.forno){it.tipo='tempero';it.o={portas:true}}return it}
-const OPC={gavetas:['Frentes do console',2,[[1,'1 gaveta'],[2,'2 gavetas'],[3,'3 gavetas'],['bas','Porta basculante (pistão)'],['aero','Basculante Aero Plus'],[0,'Nicho aberto']]],aero:['Articulador Aero Plus (no lugar do pistão)',false],portas:['Incluir portas/frentes',true],lateral:['Com lateral própria',true],cabideiro:['Cabideiro (no lugar das prateleiras)',false],correr:['Para porta de correr',false],caixa:['Com caixa própria',true]};
+const OPC={gavetas:['Frentes do console',2,[[1,'1 gaveta'],[2,'2 gavetas'],[3,'3 gavetas'],['bas','Porta basculante (pistão)'],['aero','Basculante Aero Plus'],[0,'Nicho aberto']]],aero:['Articulador Aero Plus (no lugar do pistão)',false],portas:['Incluir portas/frentes',true],lateral:['Com lateral própria',true],cabideiro:['Cabideiro (no lugar das prateleiras)',false],correr:['Para porta de correr',false],caixa:['Com caixa própria',true],esp:['Espessura do painel',0,[[0,'Padrão da linha (15/18 mm)'],[36,'Tamburato (30 Light / 36 Standard e Premium)'],[45,'Tamburato 45 mm']]]};
 
 // ---------- sugestão por planta ----------
 const AMB = {
@@ -415,7 +418,7 @@ function aplicarRegras(nome){const lay=LAY[nome];if(!lay||!lay.paredes)return 0;
       add({L:Math.round(xb-xa),P,o,pos:{par:pi,x:xa,z:top,v:false}})})});
   itens.push(...novo);return novo.length}
 function desc(it){const t={...TIPOS[it.tipo]};if(it.tipo==='balcao'&&it.o&&it.o.forno){t.n='Balcão do forno';}else if(['balcao','pia','sup'].includes(it.tipo)&&+it.L<600)t.n=t.n.replace('2 portas','1 porta');if(it.o&&it.o.nicho&&it.o.portas===false&&!it.o.forno&&['balcao','pia','sup'].includes(it.tipo))t.n=t.n.replace(/ (de pia )?[12] portas?$/,'').replace('Balcão','Nicho inferior').replace('Superior','Nicho superior').replace('Balcão de pia','Nicho inferior');const dims=it.tipo==='div'?`${it.A}×${it.P}`:it.tipo==='painel'?`${it.L}×${it.P}`:`${it.L}×${it.A}${it.P?'×'+it.P:''}`;
-  const op=[];if(it.o.cabideiro)op.push('c/ cabideiro');if(it.o.correr)op.push('p/ correr');if(it.o.caixa===false)op.push('sem caixa');if(it.o.lateral===false)op.push('sem lateral');
+  const op=[];if(it.o.cabideiro)op.push('c/ cabideiro');if(it.o.correr)op.push('p/ correr');if(it.o.caixa===false)op.push('sem caixa');if(it.o.lateral===false)op.push('sem lateral');if(it.tipo==='painel'&&tambE(it.o))op.push('tamburato '+tambE(it.o)+' mm');
   {const md=modDe(it);if(it.o.portas!==false&&!['painel','fly','div','kit'].includes(it.tipo)&&md!=='reta')op.push(md==='vidro'&&!['gav','console'].includes(it.tipo)?'porta de vidro (preço não incluso)':'modelo '+MODP[md])}
   const px=PUX[pxDe(it)];if(px&&it.o.portas!==false&&!['painel','fly','div','kit','pcorrer'].includes(it.tipo))op.push(px[0].toLowerCase());return `${it.o&&it.o.regra?it.o.regra:t.n} ${dims}${op.length?' · '+op.join(', '):''}`}
 function render(){const{fc,fv}=fatores();$('linhaNome').textContent=X.n;
@@ -486,7 +489,7 @@ Passos:
 6. Alturas: inferiores z=200, A=670, P=530. Aéreos: z = altura da base vista na imagem (padrão 1510), A = ${topo} - z, P=344. Torres e roupeiros: z=0, A=${topo}, P=600 (roupeiro) ou 530 (torre). Torre ou despenseiro com portas uma em cima da outra (coluna com mais de 1100 de altura) é 1 módulo só, do piso ao topo (tipo "sup", z=0): não liste um módulo em cima do outro. Na parede 1, comece os módulos depois do canto ocupado pela parede 0 (x mínimo = profundidade dos módulos da parede 0).
 7. Nichos abertos (sem porta) entram como o módulo correspondente (roup, balcao ou sup) com opcoes {"portas":false,"nicho":true}; se o interior for de madeira, use "madeira":true. Informe também "prateleiras": quantidade de prateleiras que você vê dentro do nicho (0 se for vão único) e "led":true se houver iluminação no nicho. Mantenha a largura real de cada nicho.
 8. Cama, criado-mudo solto, sofá e mesa não são orçados: liste a cama em "vaos" com rotulo "cama", x, L (largura da cama) e A (altura do colchão, ~550), na parede da cabeceira.
-9. Tamponamentos visíveis (laterais de acabamento, painel entre módulos, painel até o teto) entram como tipo "painel" com orientacao "vertical" (L = altura, P = profundidade) ou "horizontal" (L = comprimento, P = profundidade), sempre com x e z.
+9. Tamponamentos visíveis (laterais de acabamento, painel entre módulos, painel até o teto) entram como tipo "painel" com orientacao "vertical" (L = altura, P = profundidade) ou "horizontal" (L = comprimento, P = profundidade), sempre com x e z. Painel mais grosso que 18 mm (prateleira, bancada ou tampo grosso, painel engrossado): informe opcoes {"esp": espessura vista, em mm}; ele vira tamburato.
 10. Conferências antes de responder (erros que já aconteceram):
 - Forno de embutir no inferior: além do vão "forno", liste o módulo que o recebe: tipo "balcao" com a largura do vão e opcoes {"forno":true,"portas":false}. Torre quente (forno alto): tipo "sup" do piso com o vão "forno" dentro.
 - Coifa: liste o vão "coifa" centralizado no cooktop. Nenhum aéreo fica na frente da coifa: os aéreos começam onde a coifa termina (ou terminam onde ela começa).
@@ -568,7 +571,7 @@ function montarParede(lst,amb,pd){const el=[];
   const lay=LAY[amb],posi=lst.filter(i=>i.pos);
   if(lay&&posi.length){const K={painel:'tamp',tempero:'balcao',balcao:'balcao',pia:'pia',gav:'gav',sup:'sup',supbas:'sup',roup:'roup',console:'console',fly:'fly',pcorrer:'pcorrer'};
     posi.forEach(it=>{const p=it.pos,k=K[it.tipo]||'outro';let w=+it.L||400,h=+it.A||400;
-      if(k==='tamp'){if(it.o&&it.o.fech){w=+it.L;h=+it.P}else if(p.v){w=X.tf;h=+it.L}else{w=+it.L;h=X.tf}}
+      if(k==='tamp'){const tf=tambE(it.o)||X.tf;if(it.o&&it.o.fech){w=+it.L;h=+it.P}else if(p.v){w=tf;h=+it.L}else{w=+it.L;h=tf}}
       el.push({k,x:p.x,z:p.z,w,h,it,par:p.par,front:k==='pcorrer'});
       if(/cozinha/i.test(amb)&&['balcao','pia','gav'].includes(k)&&p.z<400)el.push({k:'pedra',x:p.x,z:p.z+h,w,h:40,par:p.par})});
     (lay.vaos||[]).forEach(v=>el.push({k:'vao',x:v.x,z:v.z,w:v.L||600,h:v.A||600,rot:v.rot,par:v.par}));
