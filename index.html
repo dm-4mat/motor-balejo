@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="versao" content="202612090700">
+<meta name="versao" content="202612091330">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#581A04">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -483,7 +483,7 @@ Passos:
 3. Em cada parede, liste os módulos da ESQUERDA para a DIREITA como vistos de frente para a parede. x = distância em mm do canto esquerdo da parede até a lateral esquerda do módulo; z = altura do piso até a base do módulo. Módulos vizinhos encostam (x do próximo = x + L do anterior), salvo onde a imagem mostra um vão.
 4. Separe os módulos como aparecem as portas e gavetas: cada par de portas é 1 módulo de 2 portas (até 1000 de largura); porta única estreita é 1 módulo de 1 porta com a largura dela; cada torre de gavetas é 1 gaveteiro. Não junte módulos diferentes nem invente módulos que não aparecem.
 5. Eletrodomésticos, janelas e portas da casa NÃO são módulos: liste em "vaos" com rotulo (geladeira, fogao, cooktop, forno, lava-loucas, micro-ondas, coifa, janela, porta), x, z, L e A.
-6. Alturas: inferiores z=200, A=670, P=530. Aéreos: z = altura da base vista na imagem (padrão 1510), A = ${topo} - z, P=344. Torres e roupeiros: z=0, A=${topo}, P=600 (roupeiro) ou 530 (torre). Na parede 1, comece os módulos depois do canto ocupado pela parede 0 (x mínimo = profundidade dos módulos da parede 0).
+6. Alturas: inferiores z=200, A=670, P=530. Aéreos: z = altura da base vista na imagem (padrão 1510), A = ${topo} - z, P=344. Torres e roupeiros: z=0, A=${topo}, P=600 (roupeiro) ou 530 (torre). Torre ou despenseiro com portas uma em cima da outra (coluna com mais de 1100 de altura) é 1 módulo só, do piso ao topo (tipo "sup", z=0): não liste um módulo em cima do outro. Na parede 1, comece os módulos depois do canto ocupado pela parede 0 (x mínimo = profundidade dos módulos da parede 0).
 7. Nichos abertos (sem porta) entram como o módulo correspondente (roup, balcao ou sup) com opcoes {"portas":false,"nicho":true}; se o interior for de madeira, use "madeira":true. Informe também "prateleiras": quantidade de prateleiras que você vê dentro do nicho (0 se for vão único) e "led":true se houver iluminação no nicho. Mantenha a largura real de cada nicho.
 8. Cama, criado-mudo solto, sofá e mesa não são orçados: liste a cama em "vaos" com rotulo "cama", x, L (largura da cama) e A (altura do colchão, ~550), na parede da cabeceira.
 9. Tamponamentos visíveis (laterais de acabamento, painel entre módulos, painel até o teto) entram como tipo "painel" com orientacao "vertical" (L = altura, P = profundidade) ou "horizontal" (L = comprimento, P = profundidade), sempre com x e z.
@@ -530,7 +530,17 @@ Cores (código - nome): 34 Branco TX, 77 Bianco Ravena, 56 Alessi, 60 Floripa, 7
           const a0=it.pos.x,a1=a0+(+it.L);if(a1<=c0+20||a0>=c1-20)return true;
           if(a0>=c0&&a1<=c1){avisosRef.push('aéreo na frente da coifa retirado');return false}
           if(a0<c0){it.L=Math.round(c0-a0)}else{it.pos.x=Math.round(c1);it.L=Math.round(a1-c1)}
-          if(+it.L<300){avisosRef.push('aéreo estreito ao lado da coifa retirado');return false}avisosRef.push('aéreo ajustado para não invadir a coifa');return true})})});
+          if(+it.L<300){avisosRef.push('aéreo estreito ao lado da coifa retirado');return false}avisosRef.push('aéreo ajustado para não invadir a coifa');return true})});
+      // torre: módulos de porta empilhados a partir do piso (coluna com mais de 1100 mm) viram uma torre/despenseiro só, sem módulo em cima do outro
+      {const ok=it=>['balcao','sup','supbas'].includes(it.tipo)&&it.o&&it.o.portas!==false&&!it.o.forno&&!it.o.nicho;
+        const ds=daP().filter(ok).sort((a,b)=>(+a.pos.z||0)-(+b.pos.z||0)),fora=new Set();
+        for(const b of ds){if(fora.has(b)||(+b.pos.z||0)>=300)continue;const g=[b];let top=(+b.pos.z||0)+(+b.A||0);
+          for(const c of ds){if(c===b||fora.has(c)||g.includes(c))continue;const z=+c.pos.z||0;
+            if(Math.abs(z-top)>60||Math.abs(c.pos.x-b.pos.x)>40||Math.abs((+c.L)-(+b.L))>60)continue;g.push(c);top=Math.max(top,z+(+c.A||0))}
+          if(g.length<2||top<=1100)continue;
+          g.slice(1).forEach(c=>fora.add(c));b.tipo='sup';b.L=Math.max(...g.map(c=>+c.L||0));b.A=Math.round(top);b.P=Math.max(550,+b.P||0);b.pos.z=0;b.o={...b.o,despenseiro:true};normalizaMod(b);
+          avisosRef.push('módulos com portas um em cima do outro viraram torre (despenseiro)')}
+        if(fora.size)itens=itens.filter(it=>!fora.has(it))}});
     lay.ct=ct;LAY[nome]=lay;salvaLay();refPendente=false;ajustaModLinha();const nReg=aplicarRegras(nome);if(avisosRef.length)setTimeout(()=>aviso('Ajustes na leitura da imagem: '+[...new Set(avisosRef)].join('; ')+'.',9000),1500);if(mdIA){IA_SUG=mdIA;$('acMod').value=mdIA;window.__lendoIA=true;try{$('acMod').dispatchEvent(new Event('change'))}finally{window.__lendoIA=false}modIcons()}swUpd();
     salvar();render();aviso(n?`${n} módulos criados a partir da imagem${nReg?` + ${nReg} tamponamentos/fechamentos pelas regras de projeto`:''}. Toque em Ver em 3D para comparar.`:'Não reconheci módulos na imagem.');$('status').textContent=n?`${n} módulos criados na posição da imagem${r.leitura?': '+r.leitura:r.resumo?': '+r.resumo:''} Confira as medidas e veja em 3D.`:'Não reconheci módulos na imagem.'}
   catch(e){if(e&&e.code==='limite'){$('status').textContent='Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.';aviso('Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.',9000)}else if(e&&e.code==='codigo'){pedirCodigo();$('status').textContent='Código de acesso inválido ou não salvo: digite no topo da tela, clique em Salvar e envie de novo.'}else{$('status').textContent='Não consegui ler a imagem sugerida.';aviso('Não consegui ler a imagem sugerida. Tente de novo ou use outra imagem.')}}
