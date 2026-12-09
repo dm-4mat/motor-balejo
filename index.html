@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="versao" content="202612091430">
+<meta name="versao" content="202612091500">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#581A04">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -198,7 +198,7 @@ const modDe=it=>{let m=MODP[it.mod]?it.mod:(MODP[ACAB.modelo]?ACAB.modelo:'reta'
 // Z DOOR e Y DOOR só existem nas linhas Standard e Premium: na Light saem da lista e os módulos voltam para a porta Reta
 function ajustaModLinha(){if(linhaSel()!=='light')return 0;let n=0;if(SO_STD.includes(ACAB.modelo)){ACAB.modelo='reta';const s=document.getElementById('acMod');if(s)s.value='reta';try{localStorage.setItem('motorAcab',JSON.stringify(ACAB))}catch(e){}}
   for(const it of (typeof itens!=='undefined'?itens:[]))if(SO_STD.includes(it.mod)){it.mod='reta';n++}
-  if(n&&typeof aviso==='function')aviso('Z DOOR e Y DOOR só existem nas linhas Standard e Premium: '+n+' módulo(s) da linha Light voltaram para a porta Reta.',6000);return n}
+  if(n)setTimeout(()=>{try{aviso('Z DOOR e Y DOOR só existem nas linhas Standard e Premium: '+n+' módulo(s) da linha Light voltaram para a porta Reta.',6000)}catch(e){}},0);return n}
 const temVidro=()=>itens.some(i=>modDe(i)==='vidro'&&i.o.portas!==false&&!['painel','fly','div','kit','gav','console'].includes(i.tipo));
 const LINHAS = {light:{n:'Linha Light',tc:15,tf:15},standard:{n:'Linha Standard',tc:15,tf:18},premium:{n:'Linha Premium',tc:18,tf:18}};
 const tambE=o=>{const e=+(o&&o.esp)||0;if(e<=18)return 0;return X===LINHAS.light?(e<=36?30:45):(e<=36?36:45)};
