@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="versao" content="202612081600">
+<meta name="versao" content="202612082110">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#581A04">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -193,7 +193,12 @@ const FMOD={zdoor:1.663,wdoor:1.661,ydoor:1.731,provence:1.457,gola:1.473,vdoor:
 const FMODD={zdoor:2.489,wdoor:2.489,ydoor:2.284,gola:1.735,vdoor:1.509};
 if(T&&T['AJNICHO']==null)T['AJNICHO']=42.8*((T['PRA6X80']||4.17)/4.17);
 const MOD_CONS=['reta','aba','gola','zdoor','ydoor','provence'];
-const modDe=it=>{const m=MODP[it.mod]?it.mod:(MODP[ACAB.modelo]?ACAB.modelo:'reta');return it.tipo==='console'&&!MOD_CONS.includes(m)?'reta':m};
+const SO_STD=['zdoor','ydoor'];const linhaSel=()=>{const r=document.querySelector('input[name=linha]:checked');return r?r.value:'standard'};const modOk=m=>!(linhaSel()==='light'&&SO_STD.includes(m));
+const modDe=it=>{let m=MODP[it.mod]?it.mod:(MODP[ACAB.modelo]?ACAB.modelo:'reta');if(!modOk(m))m='reta';return it.tipo==='console'&&!MOD_CONS.includes(m)?'reta':m};
+// Z DOOR e Y DOOR só existem nas linhas Standard e Premium: na Light saem da lista e os módulos voltam para a porta Reta
+function ajustaModLinha(){if(linhaSel()!=='light')return 0;let n=0;if(SO_STD.includes(ACAB.modelo)){ACAB.modelo='reta';const s=document.getElementById('acMod');if(s)s.value='reta';try{localStorage.setItem('motorAcab',JSON.stringify(ACAB))}catch(e){}}
+  for(const it of (typeof itens!=='undefined'?itens:[]))if(SO_STD.includes(it.mod)){it.mod='reta';n++}
+  if(n&&typeof aviso==='function')aviso('Z DOOR e Y DOOR só existem nas linhas Standard e Premium: '+n+' módulo(s) da linha Light voltaram para a porta Reta.',6000);return n}
 const temVidro=()=>itens.some(i=>modDe(i)==='vidro'&&i.o.portas!==false&&!['painel','fly','div','kit','gav','console'].includes(i.tipo));
 const LINHAS = {light:{n:'Linha Light',tc:15,tf:15},standard:{n:'Linha Standard',tc:15,tf:18},premium:{n:'Linha Premium',tc:18,tf:18}};
 const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -302,10 +307,10 @@ for(const id of ['acFrente','acTamp','acCaixa']){const s=$(id);if(!s||$('sw_'+id
 swUpd();
 window.IA_SUG=window.IA_SUG||null;
 function modIcons(){const g=$('modIcons');if(!g)return;const cur=$('acMod').value||'reta';g.innerHTML='';
-  for(const[k,v]of Object.entries(MODP)){const b=document.createElement('button');b.type='button';b.className='mi';b.setAttribute('role','radio');b.setAttribute('aria-checked',k===cur?'true':'false');b.title=v;
+  for(const[k,v]of Object.entries(MODP)){if(!modOk(k))continue;const b=document.createElement('button');b.type='button';b.className='mi';b.setAttribute('role','radio');b.setAttribute('aria-checked',k===cur?'true':'false');b.title=v;
     b.innerHTML=`<svg viewBox="0 0 40 30" aria-hidden="true"><rect x="2" y="3" width="17.6" height="26" fill="#F2EFE8" stroke="#8F8A82" stroke-width="1"/><rect x="20.4" y="3" width="17.6" height="26" fill="#F2EFE8" stroke="#8F8A82" stroke-width="1"/>${MOD_SVG[k]||''}</svg><span>${MOD_CURTO[k]||v}</span>`;b.setAttribute('aria-label',v);
     b.onclick=()=>{const old=$('acMod').value;$('acMod').value=k;$('acMod').dispatchEvent(new Event('change'));if(itens.length&&old!==k){let n=0;itens.forEach(it=>{if(!it.mod||it.mod===old){it.mod=k;if(k==='aba'||k==='gola')it.pux=ACAB.pux;n++}});if(n){salvar();render();typeof aviso==='function'&&aviso('Modelo '+MODP[k]+' aplicado em '+n+' módulo(s).',2500)}}modIcons()};g.appendChild(b)}const inf=document.createElement('p');inf.className='mi-i';inf.textContent=MODP[cur]+(MOD_TAG[cur]?' · '+MOD_TAG[cur]:'')+(IA_SUG===cur?' · sugerido pela IA a partir da foto (toque em outro para trocar)':IA_SUG?' · a IA sugeriu '+MODP[IA_SUG]:'');g.after(inf);const o=g.nextElementSibling.nextElementSibling;if(o&&o.classList.contains('mi-i'))o.remove()}
-modIcons();
+ajustaModLinha();modIcons();
 // Seletor da porta do roupeiro (giro/correr); as frentes do console seguem o modelo de porta
 function salvaAcab(){try{localStorage.setItem('motorAcab',JSON.stringify(ACAB))}catch(e){}}
 function aplicarPortaDorm(modo){const pd=+$('pd').value||2600;let n=0;const ambs=[...new Set(itens.filter(i=>i.tipo==='roup').map(i=>i.amb))];
@@ -424,7 +429,7 @@ function render(){const{fc,fv}=fatores();$('linhaNome').textContent=X.n;
   $('cardAmb').style.display=Object.keys(amb).length>1?'block':'none';
   {let a=document.getElementById('avisoVidro');if(!a){a=document.createElement('p');a.id='avisoVidro';a.style.cssText='margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#FFF4D6;color:#5A3B00;font-size:12px;border-left:4px solid #E0A400';$('tVenda').closest('.card').appendChild(a)}a.textContent='⚠ '+AVISO_VIDRO;a.style.display=temVidro()?'block':'none'}}
 
-document.querySelectorAll('input[name=linha]').forEach(r=>r.onchange=()=>{X=LINHAS[r.value];try{localStorage.setItem('balejoLinha',r.value)}catch(e){}render()});
+document.querySelectorAll('input[name=linha]').forEach(r=>r.onchange=()=>{X=LINHAS[r.value];try{localStorage.setItem('balejoLinha',r.value)}catch(e){}if(ajustaModLinha())salvar();modIcons();render()});
 $('add').onclick=()=>{const t=TIPOS[$('tipo').value];const o={};for(const k of t.o){const e=$('op_'+k);o[k]=e.tagName==='SELECT'?(isNaN(+e.value)?e.value:+e.value):e.checked}
   itens.push({amb:'Avulsos',tipo:$('tipo').value,L:+$('L').value,A:+$('A').value,P:+$('P').value,q:+$('Q').value||1,cc:$('corCaixa').value,cf:$('corFrente').value,o});salvar();render()};
 $('gerar').onclick=()=>{if($('refimg').files[0]&&refPendente){$('lerRef').onclick();return}const pd=+$('pd').value||2600;let n=0;
@@ -524,7 +529,7 @@ Cores (código - nome): 34 Branco TX, 77 Bianco Ravena, 56 Alessi, 60 Floripa, 7
           if(a0>=c0&&a1<=c1){avisosRef.push('aéreo na frente da coifa retirado');return false}
           if(a0<c0){it.L=Math.round(c0-a0)}else{it.pos.x=Math.round(c1);it.L=Math.round(a1-c1)}
           if(+it.L<300){avisosRef.push('aéreo estreito ao lado da coifa retirado');return false}avisosRef.push('aéreo ajustado para não invadir a coifa');return true})})});
-    lay.ct=ct;LAY[nome]=lay;salvaLay();refPendente=false;const nReg=aplicarRegras(nome);if(avisosRef.length)setTimeout(()=>aviso('Ajustes na leitura da imagem: '+[...new Set(avisosRef)].join('; ')+'.',9000),1500);if(mdIA){IA_SUG=mdIA;$('acMod').value=mdIA;window.__lendoIA=true;try{$('acMod').dispatchEvent(new Event('change'))}finally{window.__lendoIA=false}modIcons()}swUpd();
+    lay.ct=ct;LAY[nome]=lay;salvaLay();refPendente=false;ajustaModLinha();const nReg=aplicarRegras(nome);if(avisosRef.length)setTimeout(()=>aviso('Ajustes na leitura da imagem: '+[...new Set(avisosRef)].join('; ')+'.',9000),1500);if(mdIA){IA_SUG=mdIA;$('acMod').value=mdIA;window.__lendoIA=true;try{$('acMod').dispatchEvent(new Event('change'))}finally{window.__lendoIA=false}modIcons()}swUpd();
     salvar();render();aviso(n?`${n} módulos criados a partir da imagem${nReg?` + ${nReg} tamponamentos/fechamentos pelas regras de projeto`:''}. Toque em Ver em 3D para comparar.`:'Não reconheci módulos na imagem.');$('status').textContent=n?`${n} módulos criados na posição da imagem${r.leitura?': '+r.leitura:r.resumo?': '+r.resumo:''} Confira as medidas e veja em 3D.`:'Não reconheci módulos na imagem.'}
   catch(e){if(e&&e.code==='limite'){$('status').textContent='Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.';aviso('Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.',9000)}else if(e&&e.code==='codigo'){pedirCodigo();$('status').textContent='Código de acesso inválido ou não salvo: digite no topo da tela, clique em Salvar e envie de novo.'}else{$('status').textContent='Não consegui ler a imagem sugerida.';aviso('Não consegui ler a imagem sugerida. Tente de novo ou use outra imagem.')}}
   finally{ligarIA()}};
