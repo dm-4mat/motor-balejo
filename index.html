@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="versao" content="202612091500">
+<meta name="versao" content="202612111710">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#581A04">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -385,7 +385,7 @@ function aplicarRegras(nome){const lay=LAY[nome];if(!lay||!lay.paredes)return 0;
   itens=itens.filter(i=>!(i.amb===nome&&i.auto));
   const pd=+$('pd').value||2600,tf=X.tf;const da0=itens.filter(i=>i.amb===nome&&i.pos);
   const corT=lay.ct||ACAB.tamp||(da0.find(i=>i.tipo==='painel')||{}).cf||(da0.find(i=>i.o&&i.o.nicho)||{}).cc||'34';
-  const novo=[];const add=o=>novo.push({amb:nome,tipo:'painel',A:0,q:1,cc:'34',cf:corT,mod:'reta',pux:'cava',auto:true,...o});
+  const novo=[];const add0=o=>novo.push({amb:nome,tipo:'painel',A:0,q:1,cc:'34',cf:corT,mod:'reta',pux:'cava',auto:true,...o});/* regra 4MAT (11/12/2026): tamponamento com mais de 2700 mm vira peças iguais, uma ao lado da outra */const add=o=>{const L=+o.L||0;if(L<=2700||!o.pos)return add0(o);const n=Math.ceil(L/2700),w=Math.round(L/n);for(let k=0;k<n;k++)add0({...o,L:w,pos:{...o.pos,...(o.pos.v?{z:o.pos.z+k*w}:{x:o.pos.x+k*w})}})};
   const runs=arr=>{const s=arr.slice().sort((a,b)=>a.pos.x-b.pos.x);const r=[];for(const i of s){const l=r[r.length-1];if(l&&i.pos.x<=l.x1+30){l.its.push(i);l.x1=Math.max(l.x1,i.pos.x+(+i.L))}else r.push({x0:i.pos.x,x1:i.pos.x+(+i.L),its:[i]})}return r};
   const toca=(pi,f)=>da0.some(i=>i.pos.par!==pi&&f(i)&&lay.paredes[i.pos.par]&&(i.pos.x<=20||i.pos.x+(+i.L)>=(+lay.paredes[i.pos.par].larg||0)-20));
   const ehInf=i=>['balcao','pia','gav','tempero'].includes(i.tipo)&&i.pos.z<400,ehSup=i=>['sup','supbas'].includes(i.tipo)&&i.pos.z>=1200;
@@ -416,6 +416,8 @@ function aplicarRegras(nome){const lay=LAY[nome];if(!lay||!lay.paredes)return 0;
       if(r.x0>20&&!near(r.x0)){add({L:top,P,o,pos:{par:pi,x:r.x0-tf,z:0,v:true}});xa-=tf}
       if(W&&r.x1<W-20&&!near(r.x1)){add({L:top,P,o,pos:{par:pi,x:r.x1,z:0,v:true}});xb+=tf}
       add({L:Math.round(xb-xa),P,o,pos:{par:pi,x:xa,z:top,v:false}})})});
+  /* regra 4MAT (11/12/2026): no ambiente com rack, prateleiras e tamburatos (painéis deitados) na cor dos tamponamentos laterais */
+  if(da0.some(i=>i.tipo==='console'))da0.forEach(i=>{if(i.tipo==='painel'&&!i.pos.v)i.cf=corT});
   itens.push(...novo);return novo.length}
 function desc(it){const t={...TIPOS[it.tipo]};if(it.tipo==='balcao'&&it.o&&it.o.forno){t.n='Balcão do forno';}else if(['balcao','pia','sup'].includes(it.tipo)&&+it.L<600)t.n=t.n.replace('2 portas','1 porta');if(it.o&&it.o.nicho&&it.o.portas===false&&!it.o.forno&&['balcao','pia','sup'].includes(it.tipo))t.n=t.n.replace(/ (de pia )?[12] portas?$/,'').replace('Balcão','Nicho inferior').replace('Superior','Nicho superior').replace('Balcão de pia','Nicho inferior');const dims=it.tipo==='div'?`${it.A}×${it.P}`:it.tipo==='painel'?`${it.L}×${it.P}`:`${it.L}×${it.A}${it.P?'×'+it.P:''}`;
   const op=[];if(it.o.cabideiro)op.push('c/ cabideiro');if(it.o.correr)op.push('p/ correr');if(it.o.caixa===false)op.push('sem caixa');if(it.o.lateral===false)op.push('sem lateral');if(it.tipo==='painel'&&tambE(it.o))op.push('tamburato '+tambE(it.o)+' mm');
