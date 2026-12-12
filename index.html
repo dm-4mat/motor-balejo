@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="versao" content="202612111710">
+<meta name="versao" content="202612111810">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#581A04">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -546,6 +546,7 @@ Cores (código - nome): 34 Branco TX, 77 Bianco Ravena, 56 Alessi, 60 Floripa, 7
           g.slice(1).forEach(c=>fora.add(c));b.tipo='sup';b.L=Math.max(...g.map(c=>+c.L||0));b.A=Math.round(top);b.P=Math.max(550,+b.P||0);b.pos.z=0;b.o={...b.o,despenseiro:true};normalizaMod(b);
           avisosRef.push('módulos com portas um em cima do outro viraram torre (despenseiro)')}
         if(fora.size)itens=itens.filter(it=>!fora.has(it))}});
+    /* regra 4MAT (11/12/2026): toda cozinha tem ao menos um gaveteiro de 4 gavetas, de preferência entre outros inferiores */{const ds=itens.filter(i=>i.amb===nome&&i.pos),infs=ds.filter(i=>['balcao','pia','gav','tempero'].includes(i.tipo)&&(+i.pos.z||0)<400);if(infs.length&&(infs.some(i=>i.tipo==='pia')||/cozinha|gourmet/i.test(nome))&&!infs.some(i=>i.tipo==='gav')){const cand=infs.filter(i=>i.tipo==='balcao'&&!(i.o&&(i.o.forno||i.o.nicho))&&+i.L>=400&&+i.L<=900);const lado=(c,f)=>infs.some(o=>o!==c&&o.pos.par===c.pos.par&&f(o));const entre=c=>lado(c,o=>Math.abs(o.pos.x+(+o.L)-c.pos.x)<40)&&lado(c,o=>Math.abs(c.pos.x+(+c.L)-o.pos.x)<40);const b=cand.find(entre)||cand[0];if(b){b.tipo='gav';b.o={...(b.o||{}),gavetas:4};normalizaMod(b);avisosRef.push('toda cozinha tem gaveteiro: um balcão virou gaveteiro de 4 gavetas')}else avisosRef.push('cozinha sem gaveteiro e sem balcão para trocar: inclua um gaveteiro de 4 gavetas')}}
     lay.ct=ct;LAY[nome]=lay;salvaLay();refPendente=false;ajustaModLinha();const nReg=aplicarRegras(nome);if(avisosRef.length)setTimeout(()=>aviso('Ajustes na leitura da imagem: '+[...new Set(avisosRef)].join('; ')+'.',9000),1500);if(mdIA){IA_SUG=mdIA;$('acMod').value=mdIA;window.__lendoIA=true;try{$('acMod').dispatchEvent(new Event('change'))}finally{window.__lendoIA=false}modIcons()}swUpd();
     salvar();render();aviso(n?`${n} módulos criados a partir da imagem${nReg?` + ${nReg} tamponamentos/fechamentos pelas regras de projeto`:''}. Toque em Ver em 3D para comparar.`:'Não reconheci módulos na imagem.');$('status').textContent=n?`${n} módulos criados na posição da imagem${r.leitura?': '+r.leitura:r.resumo?': '+r.resumo:''} Confira as medidas e veja em 3D.`:'Não reconheci módulos na imagem.'}
   catch(e){if(e&&e.code==='limite'){$('status').textContent='Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.';aviso('Você atingiu o limite de leituras automáticas de hoje neste aparelho. Preencha as medidas à mão ou fale com a loja para um projeto completo.',9000)}else if(e&&e.code==='codigo'){pedirCodigo();$('status').textContent='Código de acesso inválido ou não salvo: digite no topo da tela, clique em Salvar e envie de novo.'}else{$('status').textContent='Não consegui ler a imagem sugerida.';aviso('Não consegui ler a imagem sugerida. Tente de novo ou use outra imagem.')}}
