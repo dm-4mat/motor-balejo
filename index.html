@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="versao" content="202612111810">
+<meta name="versao" content="202612141700">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#581A04">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -491,14 +491,14 @@ Passos:
 6. Alturas: inferiores z=200, A=670, P=530. Aéreos: z = altura da base vista na imagem (padrão 1510), A = ${topo} - z, P=344. Torres e roupeiros: z=0, A=${topo}, P=600 (roupeiro) ou 530 (torre). Torre ou despenseiro com portas uma em cima da outra (coluna com mais de 1100 de altura) é 1 módulo só, do piso ao topo (tipo "sup", z=0): não liste um módulo em cima do outro. Na parede 1, comece os módulos depois do canto ocupado pela parede 0 (x mínimo = profundidade dos módulos da parede 0).
 7. Nichos abertos (sem porta) entram como o módulo correspondente (roup, balcao ou sup) com opcoes {"portas":false,"nicho":true}; se o interior for de madeira, use "madeira":true. Informe também "prateleiras": quantidade de prateleiras que você vê dentro do nicho (0 se for vão único) e "led":true se houver iluminação no nicho. Mantenha a largura real de cada nicho.
 8. Cama, criado-mudo solto, sofá e mesa não são orçados: liste a cama em "vaos" com rotulo "cama", x, L (largura da cama) e A (altura do colchão, ~550), na parede da cabeceira.
-9. Tamponamentos visíveis (laterais de acabamento, painel entre módulos, painel até o teto) entram como tipo "painel" com orientacao "vertical" (L = altura, P = profundidade) ou "horizontal" (L = comprimento, P = profundidade), sempre com x e z. Painel mais grosso que 18 mm (prateleira, bancada ou tampo grosso, painel engrossado): informe opcoes {"esp": espessura vista, em mm}; ele vira tamburato.
+9. Tamponamentos visíveis (laterais de acabamento, painel entre módulos, painel até o teto) entram como tipo "painel" com orientacao "vertical" (L = altura, P = profundidade) ou "horizontal" (L = comprimento, P = profundidade), sempre com x e z. Painel mais grosso que 18 mm (prateleira, bancada ou tampo grosso, painel engrossado): informe opcoes {"esp": espessura vista, em mm}; ele vira tamburato. Painel (liso, ripado, estofado ou madeirado) entre a cama e a parede, formando a cabeceira, é muito comum: procure sempre atrás da cama e liste um "fly" a partir do piso (z=0) até o topo visível (normalmente 1000 a 1300), cobrindo pelo menos a largura da cama. Escrivaninha ou bancada ao lado da cama (muito comum): liste CADA módulo embaixo do tampo (módulo de portas baixo = "balcao" com z, A e P reais, ex.: z=150, A=600; gaveteiro = "console" com opcoes {"gavetas":N}) e o tampo como "painel" horizontal com {"esp"}, cobrindo todos os módulos de ponta a ponta. Roupeiro de porta de giro vai até o alto, alinhado com os aéreos vizinhos.
 10. Conferências antes de responder (erros que já aconteceram):
 - Forno de embutir no inferior: além do vão "forno", liste o módulo que o recebe: tipo "balcao" com a largura do vão e opcoes {"forno":true,"portas":false}. Torre quente (forno alto): tipo "sup" do piso com o vão "forno" dentro.
-- Coifa: liste o vão "coifa" centralizado no cooktop. Nenhum aéreo fica na frente da coifa: os aéreos começam onde a coifa termina (ou terminam onde ela começa).
+- Coifa: liste o vão "coifa" centralizado no cooktop. Se houver aéreo em cima do cooktop, mantenha-o (a coifa é de sobrepor, embaixo dele). Geladeira tem sempre um aéreo em cima, na profundidade do tamponamento.
 - Porta-temperos ("tempero") é só a frente estreita (até 250 mm) que puxa para fora, como gaveta. Porta estreita que abre com dobradiça é "balcao" de 1 porta com a largura dela (mesmo com 300 ou 350 mm).
 - Gaveteiro: conte as frentes de gaveta uma a uma e informe opcoes {"gavetas":N} com o número exato (2, 3 ou 4). Uma gaveta rasa em cima conta como gaveta.
 - Pia: o módulo embaixo da cuba é tipo "pia" (balcão de pia, sem fundo, por causa do encanamento), com a largura do módulo que fica sob a cuba, mesmo que a imagem mostre gavetas ali; diga isso na "leitura".
-- Modelo da porta: "reta" para frentes lisas. "provence" só se a porta tiver moldura/almofada em relevo visível. Linha de alumínio contínua na largura inteira da porta ou gaveta (em cima das gavetas, embaixo dos aéreos) = "modelo_porta":"gola" e "puxador":"gola-anod". Puxador de alumínio curto só na borda da porta = "aba". Sem nada visível = "cava".
+- Modelo da porta: "reta" para frentes lisas. "provence" só se a porta tiver moldura/almofada em relevo visível. Linha de alumínio contínua na largura inteira da porta ou gaveta (em cima das gavetas, embaixo dos aéreos) = "modelo_porta":"gola" e "puxador":"gola-anod". Perfil/rasgo vertical comprido embutido na própria porta (linha escura fina de boa parte da altura, perto da borda por onde se abre, sem peça saliente) = "modelo_porta":"wdoor" e "puxador":"cava" (W DOOR); não confundir com "aba" nem com puxador aplicado. Puxador de alumínio curto só na borda da porta = "aba". Rebaixo (sulco ou fresado) na própria porta ou frente de gaveta, junto à borda por onde se puxa, sem puxador aplicado = "modelo_porta":"zdoor" e "puxador":"cava", em cozinha, dormitório ou sala: olhe a borda das portas e frentes lisas, o rebaixo do Z DOOR aparece como uma faixa de sombra fina ao longo da borda. Sem nada visível = "reta" com "puxador":"cava".
 - Cor: se laterais, painéis, tamponamentos e o interior dos nichos têm a mesma cor das frentes, "cor_tamponamento" = "cor_frente". Só use cores diferentes quando a imagem mostrar cores diferentes.
 - Canto em L: se os balcões ou aéreos viram a esquina (módulo de canto, porta na lateral, aéreo de canto), existe a parede 1 ("direita" ou "esquerda"); liste os módulos dela, mesmo que apareçam em perspectiva.
 Devolva SOMENTE um JSON, nesta ordem de campos:
@@ -529,13 +529,7 @@ Cores (código - nome): 34 Branco TX, 77 Bianco Ravena, 56 Alessi, 60 Floripa, 7
         const tem=daP().some(it=>(+it.pos.z||0)<500&&['balcao','pia','gav','tempero'].includes(it.tipo)&&it.pos.x<v.x+v.L-50&&v.x+50<it.pos.x+(+it.L));
         if(tem)return;const zb=(daP().find(it=>['balcao','pia','gav','tempero'].includes(it.tipo))||{pos:{z:200}}).pos.z;
         itens.push({amb:nome,tipo:'balcao',L:v.L,A:670,P:530,q:1,cc:'34',cf,pux:pxIA||undefined,mod:mdIA||undefined,o:{portas:false,lateral:true,caixa:true,forno:true},pos:{par:pi,x:v.x,z:zb,v:false}});n++;avisosRef.push('balcão do forno incluído')});
-      // aéreo não fica na frente da coifa: recorta o aéreo que invade o vão da coifa
-      lay.vaos.filter(v=>v.par===pi&&/coifa|depurador/i.test(v.rot)).forEach(v=>{const c0=v.x,c1=v.x+v.L;
-        itens=itens.filter(it=>{if(it.amb!==nome||!it.pos||it.pos.par!==pi||!['sup','supbas'].includes(it.tipo)||(+it.pos.z||0)<1000)return true;
-          const a0=it.pos.x,a1=a0+(+it.L);if(a1<=c0+20||a0>=c1-20)return true;
-          if(a0>=c0&&a1<=c1){avisosRef.push('aéreo na frente da coifa retirado');return false}
-          if(a0<c0){it.L=Math.round(c0-a0)}else{it.pos.x=Math.round(c1);it.L=Math.round(a1-c1)}
-          if(+it.L<300){avisosRef.push('aéreo estreito ao lado da coifa retirado');return false}avisosRef.push('aéreo ajustado para não invadir a coifa');return true})});
+      // regra 4MAT (13/12/2026): aéreo em cima do cooktop fica (coifa de sobrepor embaixo dele)
       // torre: módulos de porta empilhados a partir do piso (coluna com mais de 1100 mm) viram uma torre/despenseiro só, sem módulo em cima do outro
       {const ok=it=>['balcao','sup','supbas'].includes(it.tipo)&&it.o&&it.o.portas!==false&&!it.o.forno&&!it.o.nicho;
         const ds=daP().filter(ok).sort((a,b)=>(+a.pos.z||0)-(+b.pos.z||0)),fora=new Set();
@@ -545,7 +539,12 @@ Cores (código - nome): 34 Branco TX, 77 Bianco Ravena, 56 Alessi, 60 Floripa, 7
           if(g.length<2||top<=1100)continue;
           g.slice(1).forEach(c=>fora.add(c));b.tipo='sup';b.L=Math.max(...g.map(c=>+c.L||0));b.A=Math.round(top);b.P=Math.max(550,+b.P||0);b.pos.z=0;b.o={...b.o,despenseiro:true};normalizaMod(b);
           avisosRef.push('módulos com portas um em cima do outro viraram torre (despenseiro)')}
-        if(fora.size)itens=itens.filter(it=>!fora.has(it))}});
+        if(fora.size)itens=itens.filter(it=>!fora.has(it))}
+      /* regra 4MAT (13/12/2026): geladeira sempre com aéreo em cima, na profundidade do tamponamento (580), do topo da geladeira + 30 até pé-direito − 100 */
+      lay.vaos.filter(v=>v.par===pi&&/gelad|refriger/i.test(v.rot)).forEach(v=>{
+        if(daP().some(it=>['sup','supbas'].includes(it.tipo)&&(+it.pos.z||0)>=1200&&it.pos.x<v.x+v.L-50&&v.x+50<it.pos.x+(+it.L)))return;
+        const pdA=+$('pd').value||2600,z=Math.max(1600,(+v.z||0)+((+v.A||0)>=1200?+v.A:1850)+30),A=Math.round(pdA-100-z);if(A<250||!(+v.L>=300))return;
+        itens.push({amb:nome,tipo:'sup',L:v.L,A,P:580,q:1,cc:'34',cf,pux:pxIA||undefined,mod:mdIA||undefined,o:{portas:true,lateral:true,caixa:true,geladeira:true},pos:{par:pi,x:v.x,z,v:false}});n++;avisosRef.push('aéreo em cima da geladeira incluído')})});
     /* regra 4MAT (11/12/2026): toda cozinha tem ao menos um gaveteiro de 4 gavetas, de preferência entre outros inferiores */{const ds=itens.filter(i=>i.amb===nome&&i.pos),infs=ds.filter(i=>['balcao','pia','gav','tempero'].includes(i.tipo)&&(+i.pos.z||0)<400);if(infs.length&&(infs.some(i=>i.tipo==='pia')||/cozinha|gourmet/i.test(nome))&&!infs.some(i=>i.tipo==='gav')){const cand=infs.filter(i=>i.tipo==='balcao'&&!(i.o&&(i.o.forno||i.o.nicho))&&+i.L>=400&&+i.L<=900);const lado=(c,f)=>infs.some(o=>o!==c&&o.pos.par===c.pos.par&&f(o));const entre=c=>lado(c,o=>Math.abs(o.pos.x+(+o.L)-c.pos.x)<40)&&lado(c,o=>Math.abs(c.pos.x+(+c.L)-o.pos.x)<40);const b=cand.find(entre)||cand[0];if(b){b.tipo='gav';b.o={...(b.o||{}),gavetas:4};normalizaMod(b);avisosRef.push('toda cozinha tem gaveteiro: um balcão virou gaveteiro de 4 gavetas')}else avisosRef.push('cozinha sem gaveteiro e sem balcão para trocar: inclua um gaveteiro de 4 gavetas')}}
     lay.ct=ct;LAY[nome]=lay;salvaLay();refPendente=false;ajustaModLinha();const nReg=aplicarRegras(nome);if(avisosRef.length)setTimeout(()=>aviso('Ajustes na leitura da imagem: '+[...new Set(avisosRef)].join('; ')+'.',9000),1500);if(mdIA){IA_SUG=mdIA;$('acMod').value=mdIA;window.__lendoIA=true;try{$('acMod').dispatchEvent(new Event('change'))}finally{window.__lendoIA=false}modIcons()}swUpd();
     salvar();render();aviso(n?`${n} módulos criados a partir da imagem${nReg?` + ${nReg} tamponamentos/fechamentos pelas regras de projeto`:''}. Toque em Ver em 3D para comparar.`:'Não reconheci módulos na imagem.');$('status').textContent=n?`${n} módulos criados na posição da imagem${r.leitura?': '+r.leitura:r.resumo?': '+r.resumo:''} Confira as medidas e veja em 3D.`:'Não reconheci módulos na imagem.'}
